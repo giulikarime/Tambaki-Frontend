@@ -468,7 +468,7 @@ function CMV({ products: externalProducts, orders: externalOrders, costs = [], p
                 <CmvEvolutionChart series={monthlyCmvSeries} year={currentYear} />
 
                 <div className="cmv-totals-column">
-                    <section className="cmv-card cmv-summary-card">
+                    <section className="cmv-card cmv-summary-card cmv-summary-percent-card">
                         <h3>Percentual do CMV Sobre o Faturamento</h3>
                         <div className="cmv-summary-value-row">
                             <strong>{cmvPercentual.toString().replace('.', ',')} %</strong>

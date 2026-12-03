@@ -272,6 +272,10 @@
     margin-top: 8px;
 }
 
+.cmv-summary-percent-card .cmv-summary-value-row {
+    flex: 1;
+}
+
 .cmv-summary-value-row strong {
     font-size: 32px;
     font-weight: 600;
