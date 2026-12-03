@@ -26,6 +26,12 @@
 
 .card-value:hover{
     transform: translateY(-5px);
+    cursor: pointer;
+    border: #16460d 1px solid;
+}
+
+.card-value:active{
+    transform: translateY(5px);
 }
 
 .card-value.yellow{
