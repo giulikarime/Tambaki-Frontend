@@ -343,6 +343,7 @@
 
 .cmv-donut-content {
     display: flex;
+    flex: 1;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
@@ -350,7 +351,7 @@
 
 .cmv-donut-svg {
     width: 225px;
-    max-width: 56%;
+    max-width: 42%;
     height: auto;
     flex-shrink: 0;
 }
@@ -375,9 +376,9 @@
 
 .cmv-donut-legend {
     list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px 6px;
     flex: 1;
     min-width: 0;
     padding: 0;
@@ -484,9 +485,16 @@
 
     .cmv-donut-content {
         flex-direction: column;
+        justify-content: center;
     }
 
     .cmv-donut-svg {
+        width: 225px;
         max-width: 240px;
+    }
+
+    .cmv-donut-legend {
+        flex: initial;
+        width: 100%;
     }
 }
