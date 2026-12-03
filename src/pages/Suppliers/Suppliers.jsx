@@ -12,6 +12,9 @@ import AlertModals from "../../components/SucessModals/AlertModals";
 import { uploadFile } from "../../services/upload";
 import { getCached, hasCached } from "../../services/cache";
 import { formatBrazilianPhone } from "../../utils/phoneUtils";
+import Pagination from "../../components/Pagination/Pagination";
+
+const SUPPLIERS_PER_PAGE = 8;
 
 function Suppliers(){
 
@@ -86,6 +89,7 @@ function Suppliers(){
         "Categoria": null,
         "Prazo": null,
     });
+    const [currentPage, setCurrentPage] = useState(1);
 
     useEffect(() => {
         async function get_enums() {
@@ -207,6 +211,12 @@ function Suppliers(){
 
         return true;
     });
+    const totalPages = Math.max(1, Math.ceil(filteredSuppliers.length / SUPPLIERS_PER_PAGE));
+    const displayedPage = Math.min(currentPage, totalPages);
+    const paginatedSuppliers = filteredSuppliers.slice(
+        (displayedPage - 1) * SUPPLIERS_PER_PAGE,
+        displayedPage * SUPPLIERS_PER_PAGE,
+    );
 
     async function handleCreateSupplier(e){
         e.preventDefault();
@@ -236,6 +246,7 @@ function Suppliers(){
         try {
             await createSuppliers(payload);
             await handleGetSuppliers();
+            setCurrentPage(1);
             setCreateSupModalIsOpen(false);
             setSelectCategoriesForSupplier([]);
             setFormSuccess('Fornecedor adicionado com sucesso.');
@@ -352,7 +363,7 @@ function Suppliers(){
                                         </td>
                                     </tr>
                                 ) : filteredSuppliers.length !== 0 ? 
-                                    filteredSuppliers.map((sup, i)=>{
+                                    paginatedSuppliers.map((sup, i)=>{
                                         const displayCategories = Array.isArray(sup.category) 
                                             ? sup.category.map(c => String(c).replaceAll('_', ' ')).join(', ')
                                             : String(sup.category || '').replaceAll('_', ' ');
@@ -385,6 +396,13 @@ function Suppliers(){
                             </tbody>
                         </table>
                     </div>
+                    <Pagination
+                        currentPage={displayedPage}
+                        totalPages={totalPages}
+                        totalItems={filteredSuppliers.length}
+                        pageSize={SUPPLIERS_PER_PAGE}
+                        onPageChange={setCurrentPage}
+                    />
                 </div>
 
                 {/* MODAL DE CRIAÇÃO */}
@@ -686,7 +704,10 @@ function Suppliers(){
                     filtersTitle={filtersModal}
                     filtersData={filtersData}
                     selectedFilters={selectedModalFilters}
-                    setSelectedFilters={setSelectedModalFilters}
+                    setSelectedFilters={(filters) => {
+                        setSelectedModalFilters(filters);
+                        setCurrentPage(1);
+                    }}
                 />
 
                 <AlertModals

@@ -234,10 +234,19 @@ function Header({ expanded, setExpand,setHasInteracted }){
             },
         ].filter(Boolean);
 
-        const filterDatasets = (datasets) => datasets.flatMap(({ source, items }) => (
-            Array.isArray(items) ? source.map(items) : []
-        )).filter((result) => result.searchText.includes(query))
-            .sort((first, second) => first.searchText.indexOf(query) - second.searchText.indexOf(query));
+        const filterDatasets = (datasets) => {
+            const seenResults = new Set();
+            return datasets.flatMap(({ source, items }) => (
+                Array.isArray(items) ? source.map(items) : []
+            )).filter((result) => {
+                if (!result.searchText.includes(query)) return false;
+
+                const resultKey = `${result.path}-${result.searchText}`;
+                if (seenResults.has(resultKey)) return false;
+                seenResults.add(resultKey);
+                return true;
+            }).sort((first, second) => first.searchText.indexOf(query) - second.searchText.indexOf(query));
+        };
 
         const cachedDatasets = sources.map((source) => ({
             source,

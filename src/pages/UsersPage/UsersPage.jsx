@@ -12,6 +12,9 @@ import { getLoggedUser } from "../../services/auth";
 import AlertModals from "../../components/SucessModals/AlertModals";
 import { getCached, hasCached } from "../../services/cache";
 import { formatBrazilianPhone } from "../../utils/phoneUtils";
+import Pagination from "../../components/Pagination/Pagination";
+
+const USERS_PER_PAGE = 8;
 
 function UsersPage(){
 
@@ -73,6 +76,7 @@ function UsersPage(){
         "Modelo de Contrato": null,
         "Horário de Trabalho": null
     });
+    const [currentPage, setCurrentPage] = useState(1);
 
     const filteredUsers = allUsers.filter((user) => {
         if (search.trim() !== '') {
@@ -108,6 +112,12 @@ function UsersPage(){
 
         return true;
     });
+    const totalPages = Math.max(1, Math.ceil(filteredUsers.length / USERS_PER_PAGE));
+    const displayedPage = Math.min(currentPage, totalPages);
+    const paginatedUsers = filteredUsers.slice(
+        (displayedPage - 1) * USERS_PER_PAGE,
+        displayedPage * USERS_PER_PAGE,
+    );
 
     useEffect(()=>{
         async function get_enums() {
@@ -242,6 +252,7 @@ function UsersPage(){
         try{
             await createUsers(payload);
             await handleGetUsers();
+            setCurrentPage(1);
             setFormSuccess("Funcionário criado com sucesso!");
             setCreateUserModalIsOpen(false);
             setAlertType('success');
@@ -370,7 +381,7 @@ function UsersPage(){
                                         </td>
                                     </tr>
                                 ) : filteredUsers.length != 0 ? 
-                                    filteredUsers.map((employees,index)=>(
+                                    paginatedUsers.map((employees,index)=>(
                                             <tr className="tr-th-group" key={index}>
                                                     <td>{employees.name}</td>
                                                     <td>{employees.role}</td>
@@ -393,6 +404,13 @@ function UsersPage(){
                             </tbody>
                         </table>
                     </div>
+                    <Pagination
+                        currentPage={displayedPage}
+                        totalPages={totalPages}
+                        totalItems={filteredUsers.length}
+                        pageSize={USERS_PER_PAGE}
+                        onPageChange={setCurrentPage}
+                    />
                 </div>
 
                 <Modal
@@ -608,7 +626,10 @@ function UsersPage(){
                     filtersTitle={filtersModal}
                     filtersData={filtersData}
                     selectedFilters={selectedModalFilters}
-                    setSelectedFilters={setSelectedModalFilters}>
+                    setSelectedFilters={(filters) => {
+                        setSelectedModalFilters(filters);
+                        setCurrentPage(1);
+                    }}>
                 </FiltersModal>
 
                 <AlertModals
