@@ -5,20 +5,35 @@ main {
 
 #form-format {
   z-index: 2;
-  display: flex;
-  flex-direction: row;
+  display: grid;
+  grid-template-columns: minmax(0, 640px) 220px;
+  grid-template-rows: minmax(0, 1fr);
   align-items: center;
   justify-content: center;
-  gap: 25%;
-  padding-top: 10%;
+  column-gap: clamp(32px, 6vw, 90px);
+  height: 93vh;
+  box-sizing: border-box;
+  padding: 10% 24px 0;
 }
 
 #formulario {
   display: flex;
   flex-direction: column;
-  gap: 100px;
+  gap: 60px;
   z-index: 3;
   align-items: center;
+  align-self: start;
+  margin-top: 35px;
+  width: min(100%, 640px);
+}
+
+#formulario.plans-open {
+  gap: 60px;
+  align-items: stretch;
+}
+
+#formulario.plans-open .group-access-change {
+  align-self: center;
 }
 
 #formulario .forgot-my-password {
@@ -44,6 +59,115 @@ main {
   width: 280px;
 }
 
+#formulario .plans-section {
+  width: 100%;
+}
+
+#formulario .plans-description {
+  margin: 0 0 18px;
+  color: #FAF4E8;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+#formulario .plans-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+#formulario .plan-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  width: min(100%, 280px);
+  height: 300px;
+  border: 1px solid #f5ae47;
+  border-radius: 6px;
+  color: #ffffff;
+  text-align: center;
+  justify-content: center;
+  justify-self: center;
+  box-sizing: border-box;
+  padding: 0 18px 0 18px;
+}
+
+#formulario .plan-card h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+#formulario .plan-period,
+#formulario .plan-frequency {
+  margin: 4px 0 0;
+  color: #e0e0e0;
+  font-size: 0.68rem;
+}
+
+#formulario .plan-divider {
+  width: 50px;
+  height: 1px;
+  margin: 16px 0;
+  background-color: #d7cdbd;
+}
+
+#formulario .plan-price {
+  margin: 0;
+  font-size: 1.65rem;
+  font-weight: 700;
+}
+
+#formulario .plan-price span {
+  color: #dfdfdf;
+}
+
+#formulario .plan-action {
+  width: 100%;
+  min-height: 40px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 4px;
+  background-color: #f5ae47;
+  color: #221E52;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+
+#formulario .plan-action:hover {
+  filter: brightness(0.95);
+}
+
+#formulario .plan-renewal {
+  margin: 10px 0 0;
+  color: #b8b8b8;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+#formulario .access-account {
+  background-color: #f5ae47;
+  border: none;
+  border-radius: 20px;
+  padding: 10px 0;
+  color: #221E52;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+
+#formulario .access-account:hover {
+  filter: brightness(0.95);
+}
+
+#formulario .access-account:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
 #formulario input {
   background: transparent;
   border: 2px solid #FAF4E8;
@@ -60,42 +184,45 @@ main {
 }
 
 .group-access-change {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
+  display: inline-flex;
   align-items: center;
-  border: 1px solid white;
+  border: 1px solid #FAF4E8;
   border-radius: 30px;
-  padding: 10px 20px;
+  padding: 4px; /* Espaçamento interno para o slider não colar na borda */
+  position: relative;
+  overflow: hidden;
 }
 
-.change-access{
+.slider {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: 0;
+  background-color: #b3d9ff;
+  border-radius: 26px;
+  z-index: 0;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.change-access {
+  position: relative;
+  z-index: 1;
   background-color: transparent;
   border: none;
   color: #FAF4E8;
   cursor: pointer;
   font-size: 16px;
+  padding: 8px 20px;
+  border-radius: 26px;
+  white-space: nowrap;
+  transition: color 0.3s ease;
 }
 
-.access-account{
-  background-color: #f5ae47;
-  border: none;
-  border-radius: 20px;
-  padding: 10px 0;
+.change-access.active {
   color: #221E52;
-  font-weight: 700;
-  font-size: 0.95rem;
-  cursor: pointer;
-  transition: filter 0.2s;
-}
-
-.access-account:hover {
-  filter: brightness(0.95);
-}
-
-.access-account:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
+  font-weight: 600;
 }
 
 #formulario a {
@@ -114,7 +241,13 @@ form p {
 }
 
 #logo {
+  justify-self: center;
+  transform: translateY(-20px);
   z-index: 3;
+}
+
+#logo #group-texts h2 {
+  white-space: nowrap;
 }
 
 #waves {
@@ -199,9 +332,11 @@ form p {
 
 @media (max-width: 900px) {
   .login-page #form-format {
-    gap: 10%;
+    grid-template-columns: minmax(0, 1fr) 200px;
+    column-gap: clamp(24px, 4vw, 36px);
     padding: 8% 24px 0;
   }
+
 }
 
 @media (max-width: 700px) {
@@ -215,14 +350,44 @@ form p {
   }
 
   .login-page #form-format {
+    display: flex;
     flex-direction: column-reverse;
     gap: 18px;
+    height: auto;
     padding: 8vh 20px 32px;
+  }
+
+  .login-page #logo {
+    position: static;
+    transform: none;
   }
 
   .login-page #formulario {
     gap: 18px;
     width: 100%;
+    align-self: center;
+    margin-top: 0;
+  }
+
+  .login-page #formulario.plans-open {
+    gap: 18px;
+    width: 100%;
+  }
+
+  .login-page #formulario .plans-grid {
+    gap: 10px;
+  }
+
+  .login-page #formulario .plan-card {
+    padding: 15px 12px 12px;
+  }
+
+  .login-page #formulario .plan-price {
+    font-size: 1.4rem;
+  }
+
+  .login-page #formulario .plan-divider {
+    margin: 14px 0;
   }
 
   .login-page #formulario h1 {
