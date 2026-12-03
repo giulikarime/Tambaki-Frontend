@@ -51,6 +51,10 @@ function Login() {
 
                 <div id='formulario'>
                     <h1> Bem vindo(a) <br />de volta</h1>
+                    <div className="group-access-change">
+                        <button className="change-access">Acesso</button>
+                        <button className="change-access">Cadastrar Empresa</button>
+                    </div>
                     <form onSubmit={handleSubmit}>
                         <input
                             type="email"
@@ -83,6 +87,7 @@ function Login() {
                         <button
                             type="submit"
                             disabled={loading}
+                            className="access-account"
                         >
                             {loading ? "Entrando..." : "Entrar"}
                         </button>

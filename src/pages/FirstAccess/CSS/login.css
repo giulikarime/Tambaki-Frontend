@@ -59,7 +59,25 @@ main {
   opacity: 0.9;
 }
 
-#formulario button {
+.group-access-change {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid white;
+  border-radius: 30px;
+  padding: 10px 20px;
+}
+
+.change-access{
+  background-color: transparent;
+  border: none;
+  color: #FAF4E8;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.access-account{
   background-color: #f5ae47;
   border: none;
   border-radius: 20px;
@@ -71,11 +89,11 @@ main {
   transition: filter 0.2s;
 }
 
-#formulario button:hover {
+.access-account:hover {
   filter: brightness(0.95);
 }
 
-#formulario button:disabled {
+.access-account:disabled {
   opacity: 0.7;
   cursor: not-allowed;
 }

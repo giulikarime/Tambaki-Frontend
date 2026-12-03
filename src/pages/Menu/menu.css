@@ -1076,3 +1076,57 @@ body:has(.principal-menu-users) .ReactModal__Content[aria-label="Modal de Adicio
         padding: 12px !important;
     }
 }
+
+/* ===== Filtros horizontais por Categoria ===== */
+.filters-container {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    box-sizing: border-box;
+    margin-top: 12px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    cursor: grab;
+    user-select: none;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.filters-container.grabbing {
+    cursor: grabbing;
+}
+
+.filters-container::-webkit-scrollbar {
+    display: none;
+}
+
+.btn-category-filter {
+    padding: 8px;
+    border-radius: 50px;
+    border: 1px solid #1b1343;
+    width: 200px;
+    font-size: 15px;
+    background: transparent;
+    color: black;
+    cursor: pointer;
+    box-sizing: border-box;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.btn-category-filter.clicked {
+    background-color: #1b1343;
+    color: white;
+}
+
+.btn-category-filter.notClicked {
+    background-color: transparent;
+    color: black;
+}
+
+.btn-category-filter:hover {
+    background-color: #f0f0f0;
+    transition: ease 0.2s;
+}
