@@ -18,6 +18,20 @@ function formatLocalDate(date){
     return `${formatLocalDateTime(date).slice(0, 10)}T00:00:00`;
 }
 
+function formatPhone(value){
+    const digits = value.replace(/\D/g, "").slice(0, 11);
+    if (digits.length <= 2) return digits;
+
+    const areaCode = digits.slice(0, 2);
+    const subscriber = digits.slice(2);
+    const prefixLength = digits.length > 10 ? 5 : 4;
+    const formattedSubscriber = subscriber.length > prefixLength
+        ? `${subscriber.slice(0, prefixLength)}-${subscriber.slice(prefixLength)}`
+        : subscriber;
+
+    return `(${areaCode}) ${formattedSubscriber}`;
+}
+
 function BookTable(){
 
     const [expanded, setExpand] = useState(false);
@@ -257,7 +271,7 @@ function BookTable(){
                                 </div>
                                 <div className="align-client-table">
                                     <label htmlFor="reservation-client-phone">Telefone</label>
-                                    <input id="reservation-client-phone" className='input-client-order-reserve' type="tel" name="phone" value={clientPhone} onChange={(event) => setClientPhone(event.target.value)} placeholder="Digite o telefone do cliente..." aria-label="Telefone do cliente" autoComplete="tel" inputMode="tel" maxLength={20} required />
+                                    <input id="reservation-client-phone" className='input-client-order-reserve' type="tel" name="phone" value={clientPhone} onChange={(event) => setClientPhone(formatPhone(event.target.value))} placeholder="Digite o telefone do cliente..." aria-label="Telefone do cliente" autoComplete="tel" inputMode="tel" maxLength={15} required />
                                 </div>
                                 <div className="align-client-table">
                                     <label htmlFor="reservation-client-people">Número de Pessoas</label>
