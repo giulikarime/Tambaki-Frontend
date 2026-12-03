@@ -11,6 +11,7 @@ import FiltersModal from "../../components/FiltersModal/FiltersModal";
 import { getLoggedUser } from "../../services/auth";
 import AlertModals from "../../components/SucessModals/AlertModals";
 import { getCached, hasCached } from "../../services/cache";
+import { formatBrazilianPhone } from "../../utils/phoneUtils";
 
 function UsersPage(){
 
@@ -41,7 +42,7 @@ function UsersPage(){
         { label: 'Nome Completo', model: 'input', type: 'text', name: 'name_add_user', placeholder: 'Digite um nome...', placeholderEdit: 'name', schema: 'name' },
         { label: 'CPF', model: 'input', type: 'text', name: 'cpf_add_user', placeholder: 'Exemplo.: 11122233344...', placeholderEdit: 'cpf', schema: 'cpf' },
         { label: 'Email', model: 'input', type: 'email', name: 'email_add_user', placeholder: 'Digite um email...', placeholderEdit: 'email', schema: 'email' },
-        { label: 'Telefone', model: 'input', type: 'text', name: 'phone_add_user', placeholder: 'Exemplo.: 11998876655...', placeholderEdit: 'phone', schema: 'phone' },
+        { label: 'Telefone', model: 'input', type: 'tel', name: 'phone_add_user', placeholder: 'Exemplo.: (11) 99887-6655', placeholderEdit: 'phone', schema: 'phone' },
         { label: 'Senha', model: 'input', type: 'password', name: 'pass_add_user', readOnly: true, placeholder: 'Digite uma senha...', placeholderEdit: 'password', isPassword: true, schema: 'password' },
         { label: 'Cargo', model: 'input', type: 'text', name: 'role_add_user', placeholderEdit: 'role', schema: 'role' },
         { label: 'Nível de Acesso', model: 'select', name: 'access_level_add_user', placeholderEdit: 'access_level', user_enum: usersEnums.access_level, enum: true, schema: 'access_level' },
@@ -223,7 +224,7 @@ function UsersPage(){
             name: String(formData.get('name_add_user')),
             cpf: String(formData.get('cpf_add_user')),
             email: String(formData.get('email_add_user')),
-            phone: String(formData.get('phone_add_user')),
+            phone: String(formData.get('phone_add_user')).replace(/\D/g, ''),
             password: String(formData.get('pass_add_user')),
             role: String(formData.get('role_add_user')),
             access_level: formData.get('access_level_add_user') || usersEnums.access_level[0],
@@ -265,7 +266,7 @@ function UsersPage(){
             name: String(formData.get('name_add_user')) || selectedUser.name,
             cpf: String(formData.get('cpf_add_user')) || selectedUser.cpf,
             email: String(formData.get('email_add_user')) || selectedUser.email,
-            phone: String(formData.get('phone_add_user')) || selectedUser.phone,
+            phone: String(formData.get('phone_add_user')).replace(/\D/g, '') || selectedUser.phone,
             password: String(formData.get('pass_add_user')) || selectedUser.password,
             role: formData.get('role_add_user') || selectedUser.role,
             access_level: formData.get('access_level_add_user')  || selectedUser.access_level,
@@ -374,7 +375,7 @@ function UsersPage(){
                                                     <td>{employees.name}</td>
                                                     <td>{employees.role}</td>
                                                     <td>{employees.email}</td>
-                                                    <td>{employees.phone}</td>
+                                                    <td>{formatBrazilianPhone(employees.phone)}</td>
                                                     <td>{employees.access_level}</td>
                                                     <td><button onClick={()=>{
                                                         setEditUserModalIsOpen(true)
@@ -415,7 +416,18 @@ function UsersPage(){
                                 item.model === 'input' ? (
                                     <div key={index} className="fields">
                                         <label>{item.label}</label>
-                                        <input step={item.step} className="input-select-model" name={item.name} type={item.type} placeholder={item.placeholder} />
+                                        <input
+                                            step={item.step}
+                                            className="input-select-model"
+                                            name={item.name}
+                                            type={item.type}
+                                            placeholder={item.placeholder}
+                                            maxLength={item.schema === 'phone' ? 15 : undefined}
+                                            inputMode={item.schema === 'phone' ? 'tel' : undefined}
+                                            onChange={item.schema === 'phone'
+                                                ? (event) => { event.target.value = formatBrazilianPhone(event.target.value); }
+                                                : undefined}
+                                        />
                                     </div>
                                 ) : (
                                     <div key={index} className="fields">
@@ -505,8 +517,20 @@ function UsersPage(){
                                         item.model === 'input' ?  (
                                             <div key={index} className="fields">
                                                 <label>{item.label}</label>
-                                                <input step={item.step} readOnly={!enableEditMode} className="input-select-model" name={item.name} type={item.type} 
-                                                    placeholder={ item.isPassword? '••••••••' : selectedUser?.[item.placeholderEdit]} />
+                                                <input
+                                                    step={item.step}
+                                                    readOnly={!enableEditMode}
+                                                    className="input-select-model"
+                                                    name={item.name}
+                                                    type={item.type}
+                                                    defaultValue={item.schema === 'phone' ? formatBrazilianPhone(selectedUser?.phone) : undefined}
+                                                    placeholder={item.isPassword ? '••••••••' : selectedUser?.[item.placeholderEdit]}
+                                                    maxLength={item.schema === 'phone' ? 15 : undefined}
+                                                    inputMode={item.schema === 'phone' ? 'tel' : undefined}
+                                                    onChange={item.schema === 'phone'
+                                                        ? (event) => { event.target.value = formatBrazilianPhone(event.target.value); }
+                                                        : undefined}
+                                                />
                                             </div>
                                         ) : (
                                             <div key={index} className="fields">
