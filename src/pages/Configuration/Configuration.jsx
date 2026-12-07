@@ -24,6 +24,7 @@ import "./configuration.css";
 import { getLoggedUser } from "../../services/auth";
 import {Dot, LockIcon, User2Icon } from "lucide-react";
 import { getAuditLogs } from "../../services/audit";
+import LoadingMessage from "../../components/LoadingMessage";
 
 export default function Configuration() {
   const navigate = useNavigate();
@@ -672,7 +673,7 @@ export default function Configuration() {
                             </div>
                             {auditLogsError && <p role="alert">{auditLogsError}</p>}
                             {isLoadingAuditLogs ? (
-                              <p>Carregando logs...</p>
+                              <p><LoadingMessage>Carregando logs...</LoadingMessage></p>
                             ) : auditLogs.length === 0 ? (
                               <p>Nenhuma ação registrada.</p>
                             ) : (

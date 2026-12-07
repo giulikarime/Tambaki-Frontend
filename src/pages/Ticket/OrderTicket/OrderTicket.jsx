@@ -14,6 +14,7 @@ import {
     getReservationDateTime,
     isPendingReservationOverdue,
 } from "../../../utils/reservationTime";
+import LoadingMessage from "../../../components/LoadingMessage";
 
 function getCachedOrderTables() {
     const tables = getCached('tables:list');
@@ -231,7 +232,7 @@ function OpenTicket() {
                             onMouseMove={handleMouseMove}
                         >
                             {isLoadingData ? (
-                                <p>Carregando mesas...</p>
+                                <p><LoadingMessage>Carregando mesas...</LoadingMessage></p>
                             ) : availableTables.length > 0 ? (
                                 availableTables.map((table) => {
                                     const tableIndex = orderTables.findIndex(

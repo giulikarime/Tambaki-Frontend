@@ -17,6 +17,7 @@ import { getTables } from "../../services/tables"
 import { getReservations } from "../../services/reserves"
 import { getCosts, getFinancialProducts } from "../../services/costs"
 import { getCached } from "../../services/cache"
+import LoadingMessage from "../LoadingMessage";
 
 function normalizeSearchText(value) {
     return String(value ?? '')
@@ -360,7 +361,7 @@ function Header({ expanded, setExpand,setHasInteracted }){
                 />
                 {searchQuery.trim().length >= 1 && (
                     <div className="header-search-results" id="header-search-results">
-                        {searchStatus === "loading" && <p className="header-search-message">Pesquisando...</p>}
+                        {searchStatus === "loading" && <p className="header-search-message"><LoadingMessage>Pesquisando...</LoadingMessage></p>}
                         {searchStatus === "error" && <p className="header-search-message header-search-error">{searchError}</p>}
                         {searchStatus === "ready" && searchResults.length === 0 && (
                             <p className="header-search-message">Nenhum resultado encontrado.</p>

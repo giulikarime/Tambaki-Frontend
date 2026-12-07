@@ -9,6 +9,7 @@ import { useNavigate } from "react-router-dom";
 import AlertModals from "../../../components/SucessModals/AlertModals";
 import { getReservationDateTime } from "../../../utils/reservationTime";
 import { formatBrazilianPhone } from "../../../utils/phoneUtils";
+import LoadingMessage from "../../../components/LoadingMessage";
 
 function formatLocalDateTime(date){
     const pad = (value) => String(value).padStart(2, "0");
@@ -301,7 +302,7 @@ function BookTable(){
                                     onMouseMove={handleMouseMove}
                                 >
                                     {isLoadingReservationData ? (
-                                        <p>Carregando mesas...</p>
+                                        <p><LoadingMessage>Carregando mesas...</LoadingMessage></p>
                                     ) : orderTables.length > 0 ? (
                                         orderTables.map((table)=>{
                                             const isSelected = selectedTable?.id === table.id;

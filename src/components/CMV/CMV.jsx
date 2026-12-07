@@ -14,6 +14,7 @@ import {
 } from '../../utils/cmvUtils';
 import { calcularFaturamento, formatCompactNumber } from '../../utils/profitUtils';
 import './cmv.css';
+import LoadingMessage from '../LoadingMessage';
 
 const CATEGORY_COLORS = BRAND_CHART_COLORS;
 
@@ -457,7 +458,7 @@ function CMV({ products: externalProducts, orders: externalOrders, costs = [], p
     const categoryBreakdown = useMemo(() => calcularCustoPorCategoriaProdutos(products), [products]);
 
     if (isLoading && products.length === 0) {
-        return <div className="cmv-status-message">Carregando custo de mercadoria vendida...</div>;
+        return <div className="cmv-status-message"><LoadingMessage>Carregando custo de mercadoria vendida...</LoadingMessage></div>;
     }
 
     

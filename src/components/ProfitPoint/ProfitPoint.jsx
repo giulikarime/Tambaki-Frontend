@@ -20,6 +20,7 @@ import {
 } from '../../utils/profitUtils';
 import '../CMV/cmv.css';
 import './ProfitPoint.css';
+import LoadingMessage from '../LoadingMessage';
 
 function computeLineScale(values) {
     const minVal = Math.min(...values, 0);
@@ -273,7 +274,7 @@ function ProfitPoint({
     );
 
     if (isLoading && orders.length === 0 && costs.length === 0) {
-        return <div className="profit-status-message">Carregando dados de lucro e faturamento...</div>;
+        return <div className="profit-status-message"><LoadingMessage>Carregando dados de lucro e faturamento...</LoadingMessage></div>;
     }
 
     return (

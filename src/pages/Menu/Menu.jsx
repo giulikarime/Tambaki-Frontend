@@ -17,6 +17,7 @@ import { getLoggedUser } from "../../services/auth";
 import MenuCard from "../../components/MenuCard/MenuCard";
 import { uploadFile } from "../../services/upload";
 import { canEditResource } from "../../utils/access";
+import LoadingMessage from "../../components/LoadingMessage";
 
 function ColorPicker({ name, defaultValue }) {
     return (
@@ -658,7 +659,7 @@ function Menu() {
                     </div>
                     <div className="menu-items-grid">
                         {isLoadingMenu ? (
-                            <p>Carregando itens do cardápio...</p>
+                            <p><LoadingMessage>Carregando itens do cardápio...</LoadingMessage></p>
                         ) : filteredMenu.length <= 0 ? (
                             <p>Nenhum prato encontrado com os filtros selecionados.</p>
                         ) : (
@@ -857,7 +858,7 @@ function Menu() {
                                             {addTagsToListModal && (
                                                 <ul className="add-allergen-select">
                                                     {isLoadingTags ? (
-                                                        <li>Carregando etiquetas...</li>
+                                                        <li><LoadingMessage>Carregando etiquetas...</LoadingMessage></li>
                                                     ) : tags.length <= 0 ? (
                                                         <li>Ainda não existem etiquetas</li>
                                                     ) : 
@@ -1128,7 +1129,7 @@ function Menu() {
                                                             {addTagsToListModal && editMenuStatus && (
                                                                 <ul className="add-allergen-select">
                                                                     {isLoadingTags ? (
-                                                                        <p>Carregando etiquetas...</p>
+                                                                        <p><LoadingMessage>Carregando etiquetas...</LoadingMessage></p>
                                                                     ) : tags.length <= 0 ? (
                                                                         <li>Ainda não existem etiquetas</li>
                                                                     ) : 

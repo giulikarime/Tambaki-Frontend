@@ -5,6 +5,7 @@ import { forgotPassword } from "../../services/auth";
 import { m, LazyMotion, domAnimation } from "framer-motion";
 import './CSS/pass-reco.css'
 import Modal from 'react-modal'
+import LoadingMessage from "../../components/LoadingMessage";
 
 
 function PasswordRecovery() {
@@ -101,7 +102,7 @@ function PasswordRecovery() {
                                 type="submit"
                                 disabled={loading}
                             >
-                                {loading ? "Enviando..." : "Enviar instruções para email"}
+                                {loading ? <LoadingMessage>Enviando...</LoadingMessage> : "Enviar instruções para email"}
                             </button>
 
                             <button

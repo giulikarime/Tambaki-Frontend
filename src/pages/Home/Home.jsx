@@ -5,30 +5,32 @@ import Header from "../../components/HeaderAndSidebar/Header"
 import Sidebar from "../../components/HeaderAndSidebar/Sidebar";
 import { getTables, createTable, updateTable, deleteTable } from "../../services/tables";
 import { canEditResource } from "../../utils/access";
-import { getOrders } from "../../services/orders";
-import { getReservations } from "../../services/reserves";
+import { getOpenOrders } from "../../services/orders";
+import { getOpenReservations } from "../../services/reserves";
 import { useNavigate } from "react-router-dom";
 import Modal from 'react-modal'
 import { getLoggedUser } from "../../services/auth";
 import AlertModals from '../../components/SucessModals/AlertModals';
 import { getCached, hasCached } from "../../services/cache";
+import LoadingMessage from "../../components/LoadingMessage";
 
 function Home() {
     const canEditHome = canEditResource('home');
     const [tablesList,setTablesList] = useState(() => getCached('tables:list') ?? []);
     const [isLoadingTables, setIsLoadingTables] = useState(() => !hasCached('tables:list'));
     const [orderList, setOrderList] = useState(() => {
-        const orders = getCached('orders:list');
-        return Array.isArray(orders) ? orders.filter((order) => order.status === "Aberta") : [];
+        return getCached('orders:open') ?? [];
     });
-    const [bookTableList, setBookTableList] = useState(() => getCached('reservations:list') ?? []);
+    const [bookTableList, setBookTableList] = useState(() => getCached('reservations:open') ?? []);
     const [isLoadingOrders, setIsLoadingOrders] = useState(() => (
-        !hasCached('orders:list') || !hasCached('reservations:list')
+        !hasCached('orders:open') || !hasCached('reservations:open')
     ));
     const [expanded, setExpand] = useState(false);
     const [hasInteracted, setHasInteracted] = useState(false);
-    const orderSize = String(orderList.length).padStart(2, "0");
-    const bookSize = String(bookTableList.length).padStart(2, "0");
+    const orderSize = String(orderList.length);
+    const bookSize = String(bookTableList.length);
+    const orderLabel = orderList.length === 1 ? "comanda aberta" : "comandas abertas";
+    const reservationLabel = bookTableList.length === 1 ? "reserva agendada" : "reservas agendadas";
     const navigate = useNavigate();
     const [editTableModalIsOpen, setEditTableModalIsOpen] = useState(false);
     const [createTableModalIsOpen, setCreateTableModalIsOpen] = useState(false);
@@ -119,11 +121,11 @@ function Home() {
         async function loadOrders(){
             try{
                 const [orders, reserves] = await Promise.all([
-                    getOrders(),
-                    getReservations(),
+                    getOpenOrders(),
+                    getOpenReservations(),
                 ]);
                 setBookTableList(reserves);
-                setOrderList(orders.filter((order) => order.status === "Aberta"));
+                setOrderList(orders);
             } catch(error){
                 console.error("Erro ao carregar comandas: ",error.message);
             } finally {
@@ -246,11 +248,11 @@ function Home() {
                             <CalendarFold color="black" size={30} style={{backgroundColor:'#dda761', borderRadius:'16px', padding:'8px'}}></CalendarFold>
                             <h2>Comandas e Reservas Abertas</h2>
                             {isLoadingOrders ? (
-                                <p>Carregando comandas e reservas...</p>
+                                <p><LoadingMessage>Carregando comandas e reservas...</LoadingMessage></p>
                             ) : orderList.length === 0 && bookTableList.length === 0 ? (
                                 <p>Nenhuma comanda ou reserva aberta.</p>
                             ) : (
-                                <p>{orderSize} comandas abertas e {bookSize} reservas agendadas.</p>
+                                <p>{orderSize} {orderLabel} e {bookSize} {reservationLabel}.</p>
                             )}
                         </button>}
                         {canEditHome && <button onClick={()=>redirect('/book_table')} style={{ backgroundColor: '#7eb5f8', color: 'black' }} className="principal-btn">
@@ -263,11 +265,11 @@ function Home() {
                                 <CalendarFold color="black" size={30} style={{backgroundColor:'#dda761', borderRadius:'16px', padding:'8px'}}></CalendarFold>
                                 <h2>Comandas e Reservas Abertas</h2>
                                 {isLoadingOrders ? (
-                                    <p>Carregando comandas e reservas...</p>
+                                    <p><LoadingMessage>Carregando comandas e reservas...</LoadingMessage></p>
                                 ) : orderList.length === 0 && bookTableList.length === 0 ? (
                                     <p>Nenhuma comanda ou reserva aberta.</p>
                                 ) : (
-                                    <p>{orderSize} comandas abertas e {bookSize} reservas agendadas.</p>
+                                    <p>{orderSize} {orderLabel} e {bookSize} {reservationLabel}.</p>
                                 )}
                             </div>
                         )}
@@ -288,7 +290,7 @@ function Home() {
                             onMouseMove={handleMouseMove}
                         >
                             {isLoadingTables ? (
-                                <p>Carregando mesas...</p>
+                                <p><LoadingMessage>Carregando mesas...</LoadingMessage></p>
                             ) : tablesList.length === 0 ? (
                                 <div>
                                     <p>Nenhuma mesa foi criada.</p>

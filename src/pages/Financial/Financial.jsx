@@ -28,6 +28,7 @@ import { calcularMaiorCategoriaClientes } from "../../utils/clientsCostsUtils";
 import { calcularTendenciaCmvMensal, separarCmvPorMesesDeCustos, somarCmvDosCustos } from "../../utils/cmvUtils";
 import { canEditResource, getAccessLevel } from "../../utils/access";
 import { getCmvPlannings, saveCmvPlanning } from "../../services/cmvPlanning";
+import LoadingMessage from "../../components/LoadingMessage";
 import { getCached, hasCached } from "../../services/cache";
 
 function Financial(){
@@ -143,7 +144,7 @@ function Financial(){
     const topCategoryInfo = calcularMaiorCategoriaClientes(myOrders, myMenu);
 
     const profitSubtitle = loadingOrders
-        ? 'Carregando dados...'
+        ? <LoadingMessage>Carregando dados...</LoadingMessage>
         : !ordersLoaded
             ? 'Indisponível no momento'
             : breakEvenDays === null
@@ -156,7 +157,7 @@ function Financial(){
         {
             label: 'Custo de Mercadoria Vendida',
             value: (loadingProducts || loadingCosts) ? '...' : (productsLoaded || costsLoaded) ? formatCompactCurrency(totalCmv) : '--',
-            subtitle: loadingProducts ? 'Carregando dados...' : productsLoaded ? `${cmvTrend.percentChange}% vs. mês anterior` : 'Indisponível no momento',
+            subtitle: loadingProducts ? <LoadingMessage>Carregando dados...</LoadingMessage> : productsLoaded ? `${cmvTrend.percentChange}% vs. mês anterior` : 'Indisponível no momento',
             button: true,
             id: 'yellow',
             selected: 'CMV',
@@ -165,7 +166,7 @@ function Financial(){
         {
             label: 'Custos Fixos e Variáveis',
             value: loadingCosts ? '...' : costsLoaded ? formatCompactCurrency(totalCombinedCosts) : '--',
-            subtitle: loadingCosts ? 'Carregando dados...' : costsLoaded ? `${combinedCostsTrend.percentChange}% vs. mês anterior` : 'Indisponível no momento',
+            subtitle: loadingCosts ? <LoadingMessage>Carregando dados...</LoadingMessage> : costsLoaded ? `${combinedCostsTrend.percentChange}% vs. mês anterior` : 'Indisponível no momento',
             button: true,
             id: 'orange',
             selected: 'Custos',
@@ -183,7 +184,7 @@ function Financial(){
         {
             label: 'Maiores Gastos dos Clientes',
             value: loadingOrders ? '...' : ordersLoaded ? topCategoryInfo.categoryLabel : '--',
-            subtitle: loadingOrders ? 'Carregando dados...' : ordersLoaded ? `${topCategoryInfo.percentage}% do faturamento` : 'Indisponível no momento',
+            subtitle: loadingOrders ? <LoadingMessage>Carregando dados...</LoadingMessage> : ordersLoaded ? `${topCategoryInfo.percentage}% do faturamento` : 'Indisponível no momento',
             button: false,
             id: 'dark-blue',
             selected: 'Clientes',
@@ -482,7 +483,7 @@ function Financial(){
                             <div className="fields">
                                 <label style={{ color: 'white' }} htmlFor="">.</label>
                                 <button className="btn-modal-submit menu" type="submit" disabled={isSavingCmvPlanning}>
-                                    {isSavingCmvPlanning ? "Salvando..." : "Salvar planejamento"}
+                                    {isSavingCmvPlanning ? <LoadingMessage>Salvando...</LoadingMessage> : "Salvar planejamento"}
                                 </button>
                             </div>
                         </div>

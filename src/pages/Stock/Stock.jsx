@@ -15,6 +15,7 @@ import AlertModals from "../../components/SucessModals/AlertModals";
 import ProductCard from "../../components/ProductCard/ProductCard";
 import FiltersModal from '../../components/FiltersModal/FiltersModal';
 import { getCached, hasCached } from "../../services/cache";
+import LoadingMessage from "../../components/LoadingMessage";
 
 function Stock() {
     // ===================== Navegação e layout padrão =====================
@@ -718,7 +719,7 @@ function Stock() {
                     </div>
                     <div id="products-list">
                             {isLoadingProducts ? (
-                                <p>Carregando produtos...</p>
+                                <p><LoadingMessage>Carregando produtos...</LoadingMessage></p>
                             ) : filteredProducts.length !== 0 ? (
                                 filteredProducts.map((item) => (
                                     <ProductCard

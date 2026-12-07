@@ -13,6 +13,7 @@ import AlertModals from "../../components/SucessModals/AlertModals";
 import { getCached, hasCached } from "../../services/cache";
 import { formatBrazilianPhone } from "../../utils/phoneUtils";
 import Pagination from "../../components/Pagination/Pagination";
+import LoadingMessage from "../../components/LoadingMessage";
 
 const USERS_PER_PAGE = 8;
 
@@ -377,7 +378,7 @@ function UsersPage(){
                                 {isLoadingUsers ? (
                                     <tr>
                                         <td colSpan="6" style={{ textAlign: 'center' }}>
-                                            <p>Carregando usuários...</p>
+                                            <p><LoadingMessage>Carregando usuários...</LoadingMessage></p>
                                         </td>
                                     </tr>
                                 ) : filteredUsers.length != 0 ? 

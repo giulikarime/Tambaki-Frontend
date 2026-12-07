@@ -13,6 +13,7 @@ import { uploadFile } from "../../services/upload";
 import { getCached, hasCached } from "../../services/cache";
 import { formatBrazilianPhone } from "../../utils/phoneUtils";
 import Pagination from "../../components/Pagination/Pagination";
+import LoadingMessage from "../../components/LoadingMessage";
 
 const SUPPLIERS_PER_PAGE = 8;
 
@@ -359,7 +360,7 @@ function Suppliers(){
                                 {isLoadingSuppliers ? (
                                     <tr>
                                         <td colSpan="6" style={{ textAlign: 'center' }}>
-                                            <p>Carregando fornecedores...</p>
+                                            <p><LoadingMessage>Carregando fornecedores...</LoadingMessage></p>
                                         </td>
                                     </tr>
                                 ) : filteredSuppliers.length !== 0 ? 
