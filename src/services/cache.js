@@ -4,6 +4,7 @@
 const store = new Map();     // chave -> { data, expires }
 const inflight = new Map();  // chave -> Promise em andamento
 const generations = new Map();
+const memoryOnlyKeys = new Set();
 const STORAGE_PREFIX = 'tambaki:api-cache:v1:';
 let cacheEpoch = 0;
 let storageWarningShown = false;
@@ -25,6 +26,7 @@ function getSessionStorage() {
 
 function readEntry(key) {
     if (store.has(key)) return store.get(key);
+    if (memoryOnlyKeys.has(key)) return null;
 
     const storage = getSessionStorage();
     if (!storage) return null;
@@ -49,6 +51,8 @@ function readEntry(key) {
 }
 
 function persistEntry(key, entry) {
+    if (memoryOnlyKeys.has(key)) return;
+
     const storage = getSessionStorage();
     if (!storage) return;
 
@@ -140,6 +144,13 @@ function getPersistentKeys(storage) {
         console.warn('Não foi possível listar o cache desta sessão.', error);
         return [];
     }
+}
+
+export function keepInMemory(key) {
+    memoryOnlyKeys.add(key);
+
+    const storage = getSessionStorage();
+    if (storage) removePersistentEntry(storage, key);
 }
 
 /**

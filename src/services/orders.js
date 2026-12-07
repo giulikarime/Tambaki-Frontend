@@ -1,8 +1,10 @@
 import { authenticatedFetch } from './authenticatedFetch';
-import { cached, invalidate } from './cache';
+import { cached, invalidate, keepInMemory } from './cache';
 
 const apiUrl = import.meta.env.VITE_API_URL;
 const TTL_ORDERS = 30 * 1000;
+
+keepInMemory('orders:list');
 
 async function request(path, options, errorMessage) {
     const response = await authenticatedFetch(`${apiUrl}${path}`, {

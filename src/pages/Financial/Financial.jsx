@@ -97,44 +97,54 @@ function Financial(){
         if (!productsLoaded) setLoadingProducts(true);
         if (!hasCached(cmvPlanningCacheKey)) setLoadingCmvPlannings(true);
 
-        const [ordersRes, productsRes, menuRes, cmvPlanningsRes] = await Promise.allSettled([
-            getOrders(),
-            getFinancialProducts(),
-            getAccessLevel() === 'Master' ? getMenu() : Promise.resolve([]),
-            getCmvPlannings(year),
-        ]);
+        const loadOrders = async () => {
+            try {
+                const orders = await getOrders();
+                setMyOrders(Array.isArray(orders) ? orders : []);
+                setOrdersLoaded(true);
+            } catch (error) {
+                console.error("Não foi possível carregar as comandas.", error);
+            } finally {
+                setLoadingOrders(false);
+            }
+        };
 
-        if (ordersRes.status === 'fulfilled') {
-            setMyOrders(Array.isArray(ordersRes.value) ? ordersRes.value : []);
-            setOrdersLoaded(true);
-        } else {
-            console.error("Não foi possível carregar as comandas.", ordersRes.reason);
-        }
-        setLoadingOrders(false);
+        const loadProducts = async () => {
+            try {
+                const products = await getFinancialProducts();
+                setMyProducts(Array.isArray(products) ? products : []);
+                setProductsLoaded(true);
+            } catch (error) {
+                console.error("Não foi possível carregar os produtos.", error);
+            } finally {
+                setLoadingProducts(false);
+            }
+        };
 
-        if (productsRes.status === 'fulfilled') {
-            setMyProducts(Array.isArray(productsRes.value) ? productsRes.value : []);
-            setProductsLoaded(true);
-        } else {
-            console.error("Não foi possível carregar os produtos.", productsRes.reason);
-        }
-        setLoadingProducts(false);
+        const loadMenu = async () => {
+            try {
+                const menu = getAccessLevel() === 'Master' ? await getMenu() : [];
+                setMyMenu(Array.isArray(menu) ? menu : []);
+            } catch (error) {
+                console.error("Não foi possível carregar o cardápio.", error);
+            }
+        };
 
-        if (menuRes.status === 'fulfilled') {
-            setMyMenu(Array.isArray(menuRes.value) ? menuRes.value : []);
-        } else {
-            console.error("Não foi possível carregar o cardápio.", menuRes.reason);
-        }
+        const loadCmvPlannings = async () => {
+            try {
+                const plannings = await getCmvPlannings(year);
+                setCmvPlannings(Array.isArray(plannings) ? plannings : []);
+            } catch (error) {
+                console.error("Não foi possível carregar o planejamento de CMV.", error);
+                setFormError(error?.message || "Não foi possível carregar o planejamento de CMV.");
+                setAlertType('error');
+                setAlertModalIsOpen(true);
+            } finally {
+                setLoadingCmvPlannings(false);
+            }
+        };
 
-        if (cmvPlanningsRes.status === 'fulfilled') {
-            setCmvPlannings(Array.isArray(cmvPlanningsRes.value) ? cmvPlanningsRes.value : []);
-        } else {
-            console.error("Não foi possível carregar o planejamento de CMV.", cmvPlanningsRes.reason);
-            setFormError(cmvPlanningsRes.reason?.message || "Não foi possível carregar o planejamento de CMV.");
-            setAlertType('error');
-            setAlertModalIsOpen(true);
-        }
-        setLoadingCmvPlannings(false);
+        await Promise.all([loadOrders(), loadProducts(), loadMenu(), loadCmvPlannings()]);
     }
     const breakEvenDays = calcularPontoDeEquilibrioDias({
         faturamento: totalRevenue,
@@ -203,6 +213,10 @@ function Financial(){
         costCategory: [],
         costType: [],
     });
+    const [addCostModalIsOpen, setAddCostModalIsOpen] = useState(false);
+    const [addCMVModalIsOpen, setAddCMVModalIsOpen] = useState(false);
+    const [addProfitPointModalIsOpen, setAddProfitPointModalIsOpen] = useState(false);
+    const [addClientCostModalIsOpen, setAddClientCostModalIsOpen] = useState(false);
 
     useEffect(()=>{
         handleGetCosts();
@@ -210,6 +224,8 @@ function Financial(){
     },[])
 
     useEffect(() => {
+        if (!addCostModalIsOpen) return;
+
         async function get_enums() {
             try {
                 const enums_costs = await getCostsEnums();
@@ -219,12 +235,7 @@ function Financial(){
             }
         }
         get_enums();
-    }, []);
-
-    const [addCostModalIsOpen, setAddCostModalIsOpen] = useState(false);
-    const [addCMVModalIsOpen, setAddCMVModalIsOpen] = useState(false);
-    const [addProfitPointModalIsOpen, setAddProfitPointModalIsOpen] = useState(false);
-    const [addClientCostModalIsOpen, setAddClientCostModalIsOpen] = useState(false);
+    }, [addCostModalIsOpen]);
 
     const [selectCard,setSelectedCard] = useState('CMV');
 

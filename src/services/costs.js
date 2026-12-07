@@ -1,6 +1,6 @@
 // src/services/costs.js
 import { authenticatedFetch } from './authenticatedFetch';
-import { cached, invalidate } from './cache';
+import { cached, invalidate, keepInMemory } from './cache';
 
 const apiUrl = import.meta.env.VITE_API_URL;
 
@@ -8,6 +8,9 @@ const apiUrl = import.meta.env.VITE_API_URL;
 const TTL_COSTS = 2 * 60 * 1000;        // custos: mudam pouco, 2 min
 const TTL_PRODUCTS = 5 * 60 * 1000;     // dados financeiros dos produtos: 5 min
 const TTL_ENUMS = 60 * 60 * 1000;       // enums: praticamente nunca mudam, 1 h
+
+keepInMemory('costs:list');
+keepInMemory('costs:financial-products');
 
 async function requestCosts(path, errorMessage, options = {}) {
     const response = await authenticatedFetch(`${apiUrl}${path}`, {

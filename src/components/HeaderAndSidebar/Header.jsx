@@ -418,7 +418,6 @@ function Header({ expanded, setExpand,setHasInteracted }){
                                     <span className="notif-dot" style={{ backgroundColor: n.color }}></span>
                                     <div className="notif-content">
                                         <p className="notif-header"> <spam style={{fontSize: 30,color:notifyColor}}>•</spam> {n.message}</p>
-                                        {console.log(notifyColor)}
                                     </div>
                                 </li>
                             )
