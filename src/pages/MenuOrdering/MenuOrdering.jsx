@@ -13,6 +13,7 @@ import {
 } from "../../services/orders";
 import { formatMenuCategoryLabel } from "../../utils/clientsCostsUtils";
 import './menu_ordering.css'
+import LoadingMessage from "../../components/LoadingMessage";
 
 function formatPrice(value) {
     return Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -337,7 +338,7 @@ function MenuOrdering() {
                                     );
                                 })
                             ) : isLoadingData ? (
-                                <p>Carregando itens do cardápio...</p>
+                                <p><LoadingMessage>Carregando itens do cardápio...</LoadingMessage></p>
                             ) : (
                                 <p>Nenhum item nesta categoria.</p>
                             )}
@@ -374,14 +375,14 @@ function MenuOrdering() {
                                 ))}
                                 {!hasAnyItem && (
                                     <li className="empty">
-                                        {isLoadingData ? "Carregando comanda..." : "Nenhum item ainda."}
+                                        {isLoadingData ? <LoadingMessage>Carregando comanda...</LoadingMessage> : "Nenhum item ainda."}
                                     </li>
                                 )}
                             </ul>
                             <p className="mo-ticket-total">Valor da comanda: <b>{formatPrice(total)}</b></p>
                             <div className="mo-ticket-actions"> <button id="mo-finish"
                                 onClick={handleFinish} disabled={isSaving}>
-                                {isSaving ? "Salvando..." : "Realizar pedido"}
+                                {isSaving ? <LoadingMessage>Salvando...</LoadingMessage> : "Realizar pedido"}
                             </button>
                             </div>
                         </aside>

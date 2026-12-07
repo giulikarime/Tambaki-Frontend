@@ -13,6 +13,7 @@ import {
     isPendingReservationOverdue,
 } from "../../../utils/reservationTime";
 import { getCached, hasCached } from "../../../services/cache";
+import LoadingMessage from "../../../components/LoadingMessage";
 
 function getCachedOrders() {
     const openOrders = getCached('orders:open');
@@ -240,7 +241,7 @@ function OpenAllTickets(){
 
                     <div className="tickets-container">
                         {isLoadingOpenTickets ? (
-                            <p>Carregando mesas...</p>
+                            <p><LoadingMessage>Carregando mesas...</LoadingMessage></p>
                         ) : activeTables.length > 0 ? (
                             activeTables.map((table)=>{
                                     const hasOpenOrder = orders.some(
@@ -386,7 +387,7 @@ function OpenAllTickets(){
                             ) : (
                                 <p>
                                     {isLoadingOpenTickets
-                                        ? "Carregando comandas e reservas..."
+                                        ? <LoadingMessage>Carregando comandas e reservas...</LoadingMessage>
                                         : selectedTable === null
                                             ? "Selecione uma mesa para ver clientes."
                                             : "Nenhuma comanda ou reserva aberta nesta mesa."}

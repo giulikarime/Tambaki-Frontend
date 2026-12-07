@@ -14,6 +14,7 @@ import {
 } from '../../utils/cmvUtils';
 import { calcularFaturamento, formatCompactNumber } from '../../utils/profitUtils';
 import './cmv.css';
+import LoadingMessage from '../LoadingMessage';
 
 const CATEGORY_COLORS = BRAND_CHART_COLORS;
 
@@ -457,7 +458,7 @@ function CMV({ products: externalProducts, orders: externalOrders, costs = [], p
     const categoryBreakdown = useMemo(() => calcularCustoPorCategoriaProdutos(products), [products]);
 
     if (isLoading && products.length === 0) {
-        return <div className="cmv-status-message">Carregando custo de mercadoria vendida...</div>;
+        return <div className="cmv-status-message"><LoadingMessage>Carregando custo de mercadoria vendida...</LoadingMessage></div>;
     }
 
     
@@ -468,7 +469,7 @@ function CMV({ products: externalProducts, orders: externalOrders, costs = [], p
                 <CmvEvolutionChart series={monthlyCmvSeries} year={currentYear} />
 
                 <div className="cmv-totals-column">
-                    <section className="cmv-card cmv-summary-card">
+                    <section className="cmv-card cmv-summary-card cmv-summary-percent-card">
                         <h3>Percentual do CMV Sobre o Faturamento</h3>
                         <div className="cmv-summary-value-row">
                             <strong>{cmvPercentual.toString().replace('.', ',')} %</strong>

@@ -11,6 +11,7 @@ import {
     separarTicketMedioPorMeses,
 } from '../../utils/clientsCostsUtils';
 import './clients_costs.css';
+import LoadingMessage from '../LoadingMessage';
 
 const FULL_MONTH_NAMES = [
     'Janeiro',
@@ -372,7 +373,7 @@ function ClientsCosts({
     const activityByWeekday = useMemo(() => calcularDiasMaiorAtividade(orders), [orders]);
 
     if (isLoading && orders.length === 0) {
-        return <div className="clients-status-message">Carregando gastos dos clientes e pratos mais vendidos...</div>;
+        return <div className="clients-status-message"><LoadingMessage>Carregando gastos dos clientes e pratos mais vendidos...</LoadingMessage></div>;
     }
 
     return (

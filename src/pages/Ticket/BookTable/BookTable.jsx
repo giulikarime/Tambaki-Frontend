@@ -8,6 +8,8 @@ import { createReservation, getReservations } from "../../../services/reserves";
 import { useNavigate } from "react-router-dom";
 import AlertModals from "../../../components/SucessModals/AlertModals";
 import { getReservationDateTime } from "../../../utils/reservationTime";
+import { formatBrazilianPhone } from "../../../utils/phoneUtils";
+import LoadingMessage from "../../../components/LoadingMessage";
 
 function formatLocalDateTime(date){
     const pad = (value) => String(value).padStart(2, "0");
@@ -240,7 +242,7 @@ function BookTable(){
                                 </div>
                                 <div className="align-client-table">
                                     <label htmlFor="reservation-client-phone">Telefone</label>
-                                    <input id="reservation-client-phone" className='input-client-order-reserve' type="tel" name="phone" value={clientPhone} onChange={(event) => setClientPhone(event.target.value)} placeholder="Digite o telefone do cliente..." aria-label="Telefone do cliente" autoComplete="tel" inputMode="tel" maxLength={20} required />
+                                    <input id="reservation-client-phone" className='input-client-order-reserve' type="tel" name="phone" value={clientPhone} onChange={(event) => setClientPhone(formatBrazilianPhone(event.target.value))} placeholder="Digite o telefone do cliente..." aria-label="Telefone do cliente" autoComplete="tel" inputMode="tel" maxLength={15} required />
                                 </div>
                                 <div className="align-client-table">
                                     <label htmlFor="reservation-client-people">Número de Pessoas</label>
@@ -283,7 +285,7 @@ function BookTable(){
                                     onMouseMove={handleMouseMove}
                                 >
                                     {isLoadingReservationData ? (
-                                        <p>Carregando mesas...</p>
+                                        <p><LoadingMessage>Carregando mesas...</LoadingMessage></p>
                                     ) : orderTables.length > 0 ? (
                                         orderTables.map((table)=>{
                                             const isSelected = selectedTable?.id === table.id;

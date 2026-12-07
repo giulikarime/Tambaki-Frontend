@@ -5,6 +5,7 @@ import { login } from "../../services/auth";
 import { m, LazyMotion, domAnimation } from "framer-motion";
 import { Eye, EyeOff } from 'lucide-react';
 import "./CSS/login.css";
+import LoadingMessage from "../../components/LoadingMessage";
 
 function Login() { 
     const [form, setForm] = useState({ email: "", password: "" });
@@ -134,7 +135,7 @@ function Login() {
                             disabled={loading}
                             className="access-account"
                         >
-                            {loading ? "Entrando..." : "Entrar"}
+                            {loading ? <LoadingMessage>Entrando...</LoadingMessage> : "Entrar"}
                         </button>
 
 

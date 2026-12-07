@@ -6,6 +6,7 @@ import { m, LazyMotion, domAnimation } from "framer-motion";
 import { Eye, EyeOff } from 'lucide-react';
 import './CSS/pass-reset.css'
 import Modal from 'react-modal'
+import LoadingMessage from "../../components/LoadingMessage";
 
 function PasswordReset(){
     const [form, setForm] = useState({ password: "", confirmPassword: "" });
@@ -138,7 +139,7 @@ function PasswordReset(){
                             type="submit"
                             disabled={loading}
                         >
-                            {loading ? "Salvando..." : "Salvar Alteraçôes"}
+                            {loading ? <LoadingMessage>Salvando...</LoadingMessage> : "Salvar Alteraçôes"}
                         </button>
                     </form>
                 </div>

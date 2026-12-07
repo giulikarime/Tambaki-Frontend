@@ -6,6 +6,7 @@ import Sidebar from "../../../components/HeaderAndSidebar/Sidebar";
 import { closeOrder, getOrderById } from "../../../services/orders";
 import './finish_ticket.css'
 import AlertModals from "../../../components/SucessModals/AlertModals";
+import LoadingMessage from "../../../components/LoadingMessage";
 
 const PAYMENT_METHODS = ['Dinheiro', 'Cartão de Crédito', 'Cartão de Débito', 'Pix'];
 
@@ -127,7 +128,7 @@ function FinishTicket() {
     const tableNumber = order?.table?.table_number;
     const tableLine = order
         ? `${order.nameClient}${tableNumber !== undefined ? ` - Mesa ${String(tableNumber).padStart(2, "0")} selecionada` : ''} - ID: ${order.id}`
-        : 'Carregando...';
+        : <LoadingMessage>Carregando...</LoadingMessage>;
 
     return (
         <>
@@ -161,7 +162,7 @@ function FinishTicket() {
                                         </li>
                                     ))
                                 ) : isLoadingOrder ? (
-                                    <li className="ft-empty">Carregando itens da comanda...</li>
+                                    <li className="ft-empty"><LoadingMessage>Carregando itens da comanda...</LoadingMessage></li>
                                 ) : (
                                     <li className="ft-empty">Nenhum item nesta comanda.</li>
                                 )}

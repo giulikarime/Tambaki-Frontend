@@ -11,6 +11,11 @@ import FiltersModal from "../../components/FiltersModal/FiltersModal";
 import AlertModals from "../../components/SucessModals/AlertModals";
 import { uploadFile } from "../../services/upload";
 import { getCached, hasCached } from "../../services/cache";
+import { formatBrazilianPhone } from "../../utils/phoneUtils";
+import Pagination from "../../components/Pagination/Pagination";
+import LoadingMessage from "../../components/LoadingMessage";
+
+const SUPPLIERS_PER_PAGE = 8;
 
 function Suppliers(){
 
@@ -37,7 +42,7 @@ function Suppliers(){
         {label: 'Endereço', model: 'input', type: 'text', name: 'adress_add_supplier', placeholder: 'Exemplo: Av. Paulista, 26, Paulista...', field: 'adress'},
         {label: 'Nome do Responsável', model: 'input', type: 'text', name: 'resposible_name_add_supplier', placeholder: 'Digite o nome do responsável...', field: 'resposible_name'},
         {label: 'Email', model: 'input', type: 'email', name: 'email_add_supplier', placeholder: 'Exemplo.: saborecia@gmail.com', field: 'email'},
-        {label: 'Telefone', model: 'input', type: 'text', name: 'phone_add_supplier', placeholder: 'Exemplo.: 1198765342', field: 'phone'},
+        {label: 'Telefone', model: 'input', type: 'tel', name: 'phone_add_supplier', placeholder: 'Exemplo.: (11) 98765-4321', field: 'phone'},
         {label: 'Prazo de Entrega', model: 'select', name: 'lead_time_days_add_supplier', field: 'lead_time_days'},
         {label: 'Contrato de Trabalho', model: 'input', type: 'file', name: 'url_add_supplier'},
         {label: 'Categorias', model: 'input', type: 'text', list: true, name: 'categories_add_supplier', placeholder: 'Selecione categorias...', field: 'category'},
@@ -85,6 +90,7 @@ function Suppliers(){
         "Categoria": null,
         "Prazo": null,
     });
+    const [currentPage, setCurrentPage] = useState(1);
 
     useEffect(() => {
         async function get_enums() {
@@ -206,6 +212,12 @@ function Suppliers(){
 
         return true;
     });
+    const totalPages = Math.max(1, Math.ceil(filteredSuppliers.length / SUPPLIERS_PER_PAGE));
+    const displayedPage = Math.min(currentPage, totalPages);
+    const paginatedSuppliers = filteredSuppliers.slice(
+        (displayedPage - 1) * SUPPLIERS_PER_PAGE,
+        displayedPage * SUPPLIERS_PER_PAGE,
+    );
 
     async function handleCreateSupplier(e){
         e.preventDefault();
@@ -223,7 +235,7 @@ function Suppliers(){
             company_name: String(formData.get('company_name_add_supplier') || '').trim(),
             trade_name: String(formData.get('trade_name_add_supplier') || '').trim(),
             cnpj: String(formData.get('cnpj_add_supplier') || '').trim(),
-            phone: String(formData.get('phone_add_supplier') || '').trim(),
+            phone: String(formData.get('phone_add_supplier') || '').replace(/\D/g, ''),
             email: String(formData.get('email_add_supplier') || '').trim(),
             adress: String(formData.get('adress_add_supplier') || '').trim(),
             category: categoriesArray, 
@@ -235,6 +247,7 @@ function Suppliers(){
         try {
             await createSuppliers(payload);
             await handleGetSuppliers();
+            setCurrentPage(1);
             setCreateSupModalIsOpen(false);
             setSelectCategoriesForSupplier([]);
             setFormSuccess('Fornecedor adicionado com sucesso.');
@@ -260,7 +273,7 @@ function Suppliers(){
             company_name: editFormData.company_name || '',
             trade_name: editFormData.trade_name || '',
             cnpj: editFormData.cnpj || '',
-            phone: editFormData.phone || '',
+            phone: String(editFormData.phone || '').replace(/\D/g, ''),
             email: editFormData.email || '',
             adress: editFormData.adress || '',
             category: selectCategoriesForSupplier,
@@ -347,11 +360,11 @@ function Suppliers(){
                                 {isLoadingSuppliers ? (
                                     <tr>
                                         <td colSpan="6" style={{ textAlign: 'center' }}>
-                                            <p>Carregando fornecedores...</p>
+                                            <p><LoadingMessage>Carregando fornecedores...</LoadingMessage></p>
                                         </td>
                                     </tr>
                                 ) : filteredSuppliers.length !== 0 ? 
-                                    filteredSuppliers.map((sup, i)=>{
+                                    paginatedSuppliers.map((sup, i)=>{
                                         const displayCategories = Array.isArray(sup.category) 
                                             ? sup.category.map(c => String(c).replaceAll('_', ' ')).join(', ')
                                             : String(sup.category || '').replaceAll('_', ' ');
@@ -363,7 +376,7 @@ function Suppliers(){
                                                 <td>{sup.company_name}</td>
                                                 <td>{displayCategories || '-'}</td>
                                                 <td>{displayLeadTime}</td>
-                                                <td>{sup.phone}</td>
+                                                <td>{formatBrazilianPhone(sup.phone)}</td>
                                                 <td>{sup.email}</td>
                                                 <td>
                                                     <button onClick={()=>{
@@ -384,6 +397,13 @@ function Suppliers(){
                             </tbody>
                         </table>
                     </div>
+                    <Pagination
+                        currentPage={displayedPage}
+                        totalPages={totalPages}
+                        totalItems={filteredSuppliers.length}
+                        pageSize={SUPPLIERS_PER_PAGE}
+                        onPageChange={setCurrentPage}
+                    />
                 </div>
 
                 {/* MODAL DE CRIAÇÃO */}
@@ -478,7 +498,17 @@ function Suppliers(){
                                         ) : (
                                             <div key={index} className="fields">
                                                 <label>{item.label}</label>
-                                                <input className="input-select-model" name={item.name} type={item.type} placeholder={item.placeholder} />
+                                                <input
+                                                    className="input-select-model"
+                                                    name={item.name}
+                                                    type={item.type}
+                                                    placeholder={item.placeholder}
+                                                    maxLength={item.field === 'phone' ? 15 : undefined}
+                                                    inputMode={item.field === 'phone' ? 'tel' : undefined}
+                                                    onChange={item.field === 'phone'
+                                                        ? (event) => { event.target.value = formatBrazilianPhone(event.target.value); }
+                                                        : undefined}
+                                                />
                                             </div>
                                         )
                                     )
@@ -624,8 +654,17 @@ function Suppliers(){
                                                                 className="input-select-model" 
                                                                 name={item.name} 
                                                                 type={item.type} 
-                                                                value={editFormData[item.field] || ''}
-                                                                onChange={(e) => setEditFormData({ ...editFormData, [item.field]: e.target.value })}
+                                                                value={item.field === 'phone'
+                                                                    ? formatBrazilianPhone(editFormData[item.field])
+                                                                    : editFormData[item.field] || ''}
+                                                                onChange={(e) => setEditFormData({
+                                                                    ...editFormData,
+                                                                    [item.field]: item.field === 'phone'
+                                                                        ? formatBrazilianPhone(e.target.value)
+                                                                        : e.target.value,
+                                                                })}
+                                                                maxLength={item.field === 'phone' ? 15 : undefined}
+                                                                inputMode={item.field === 'phone' ? 'tel' : undefined}
                                                             />
                                                         </div>
                                                     )
@@ -666,7 +705,10 @@ function Suppliers(){
                     filtersTitle={filtersModal}
                     filtersData={filtersData}
                     selectedFilters={selectedModalFilters}
-                    setSelectedFilters={setSelectedModalFilters}
+                    setSelectedFilters={(filters) => {
+                        setSelectedModalFilters(filters);
+                        setCurrentPage(1);
+                    }}
                 />
 
                 <AlertModals
