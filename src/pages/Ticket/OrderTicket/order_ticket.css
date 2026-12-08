@@ -288,6 +288,12 @@
 }
 
 @media (max-width: 768px) {
+    #order-ticket-page #sidebar {
+        height: 64px;
+        max-height: 64px;
+        min-height: 0;
+    }
+
     #order-ticket-page #principal-menu-order {
         transform: scale(1.1);
     }
