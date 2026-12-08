@@ -6,11 +6,11 @@ main {
 .form-format {
   z-index: 2;
   display: grid;
-  grid-template-columns: minmax(0, 640px) 220px;
+  grid-template-columns: minmax(0, 420px) 220px;
   grid-template-rows: minmax(0, 1fr);
-  align-items: center;
+  align-items: start;
   justify-content: center;
-  column-gap: clamp(32px, 6vw, 90px);
+  column-gap: clamp(24px, 19vw, 270px);
   height: 93vh;
   box-sizing: border-box;
   padding: 10% 24px 0;
@@ -23,8 +23,9 @@ main {
   z-index: 3;
   align-items: center;
   align-self: start;
-  margin-top: 35px;
-  width: min(100%, 640px);
+  margin-top: 10px;
+  width: min(100%, 420px);
+  transform: translateX(clamp(-110px, -6vw, 0px));
 }
 
 #formulario.plans-open {
@@ -242,7 +243,7 @@ form p {
 
 .logo {
   justify-self: center;
-  transform: translateY(-20px);
+  transform: translate(clamp(0px, 6vw, 110px), 32px);
   z-index: 3;
 }
 
@@ -335,6 +336,14 @@ form p {
     grid-template-columns: minmax(0, 1fr) 200px;
     column-gap: clamp(24px, 4vw, 36px);
     padding: 8% 24px 0;
+  }
+
+  .login-page #formulario {
+    transform: none;
+  }
+
+  .login-page .logo {
+    transform: translateY(-20px);
   }
 
 }

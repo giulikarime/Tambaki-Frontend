@@ -9,7 +9,7 @@ function CreateUnit() {
     return (
         <main className="login-page">
 
-            <div className="form-format">
+            <div className="form-format create-unit-form-format">
                 <div className="create-unit-layout-center">
                     <h1>Cadastre seu restaurante aqui</h1>
                     <form className="create-unit-card">
