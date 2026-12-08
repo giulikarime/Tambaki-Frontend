@@ -163,7 +163,7 @@ export default function Configuration() {
   return (
     <>
       <Header expanded={expanded} setExpand={setExpand} setHasInteracted={setHasInteracted} />
-      <main>
+      <main className="configuration-main">
         <Sidebar expanded={expanded} hasInteracted={hasInteracted} />
         <div className="principal-menu-config">
           

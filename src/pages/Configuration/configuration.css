@@ -1,20 +1,35 @@
-main {
+.configuration-main {
     width: 100vw;
-    height: 100vh;
+    min-height: 100vh;
+    height: auto;
     background-color: #fff8e9;
-    overflow: hidden;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    overflow: visible;
+    box-sizing: border-box;
+}
+
+.configuration-main > #sidebar {
+    height: auto;
+    min-height: 100%;
+    align-self: stretch;
 }
 
 .principal-menu-config {
   width: 70%;
   max-height: calc(100vh - 160px);
-  position: absolute;
-  top: 150px;
-  left: 50%;
-  transform: translateX(-50%);
+  position: relative;
+  top: auto;
+  left: auto;
+  transform: none;
+  margin: 0 auto;
+  padding: max(24px, calc(150px - 7vh)) 0 50px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 40px;
+  align-self: flex-start;
   overflow-y: auto;
   -webkit-mask-image: linear-gradient(to bottom, black 95%, transparent 100%);
   mask-image: linear-gradient(to bottom, black 95%, transparent 100%);
