@@ -309,8 +309,52 @@
 }
 
 @media (max-width: 768px) {
+    /* a barra de ícones volta a ter altura de barra, sem cobrir a tela */
+    #menu-ordering-page #sidebar {
+        height: 64px;
+        max-height: 64px;
+        min-height: 0;
+    }
+
     #menu-ordering-page #mo-container {
-        padding: 32px 16px 40px;
+        padding: 32px 28px 100px; /* 28px = espaço nas laterais */
+    }
+
+    /* fontes um pouco menores no celular */
+    #menu-ordering-page .mo-top h1 {
+        font-size: 25px;
+    }
+
+    #menu-ordering-page .mo-tab {
+        font-size: 13px;
+    }
+
+    #menu-ordering-page .mo-item {
+        gap: 12px;
+    }
+
+    #menu-ordering-page .mo-item-name {
+        font-size: 15px;
+    }
+
+    #menu-ordering-page .mo-item-price {
+        font-size: 14px;
+    }
+
+    #menu-ordering-page #mo-ticket h2 {
+        font-size: 16px;
+    }
+
+    #menu-ordering-page .mo-ticket-list {
+        font-size: 13px;
+    }
+
+    #menu-ordering-page .mo-ticket-total {
+        font-size: 14px;
+    }
+
+    #menu-ordering-page .mo-ticket-actions button {
+        font-size: 14px;
     }
 
     #menu-ordering-page .mo-layout {
@@ -324,6 +368,7 @@
     }
 
     #menu-ordering-page .mo-list {
+        flex: none;
         max-height: 45vh;
     }
 
