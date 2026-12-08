@@ -184,6 +184,22 @@ main {
   opacity: 0.9;
 }
 
+#formulario input:-webkit-autofill,
+#formulario input:-webkit-autofill:hover,
+#formulario input:-webkit-autofill:focus,
+#formulario input:-webkit-autofill:active {
+  -webkit-text-fill-color: #FAF4E8;
+  -webkit-box-shadow: 0 0 0 1000px #15133C inset;
+  box-shadow: 0 0 0 1000px #15133C inset;
+  caret-color: #FAF4E8;
+}
+
+#formulario input:autofill {
+  color: #FAF4E8;
+  box-shadow: 0 0 0 1000px #15133C inset;
+  caret-color: #FAF4E8;
+}
+
 .group-access-change {
   display: inline-flex;
   align-items: center;

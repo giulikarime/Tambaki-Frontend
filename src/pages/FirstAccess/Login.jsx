@@ -58,7 +58,11 @@ function Login() {
         setLoading(true);
 
         try {
-            const result = await login(form);
+            const credentials = new FormData(e.currentTarget);
+            const result = await login({
+                email: String(credentials.get("email") ?? ""),
+                password: String(credentials.get("password") ?? ""),
+            });
 
             localStorage.setItem("accessToken", result.accessToken);
             localStorage.setItem("account", JSON.stringify(result.account));
@@ -107,6 +111,7 @@ function Login() {
                             name="email"
                             id="email"
                             placeholder="E-mail"
+                            autoComplete="username"
                             value={form.email}
                             onChange={handleChange}
                             required
@@ -116,6 +121,7 @@ function Login() {
                                 name="password"
                                 id="password"
                                 placeholder="Senha"
+                                autoComplete="current-password"
                                 value={form.password}
                                 onChange={handleChange}
                                 required
