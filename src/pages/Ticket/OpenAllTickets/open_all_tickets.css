@@ -13,7 +13,7 @@ main:has(> #sidebar):has(#principal-menu-tickets){
 #principal-menu-tickets{
     width: 70%;
     position: relative;
-    margin: 150px auto 0;
+    margin: 100px auto 0;
     display: flex;
     flex-direction: column;
     gap: 40px;

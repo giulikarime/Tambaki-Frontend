@@ -1,5 +1,6 @@
 import './App.css';
 import Login from './pages/FirstAccess/Login';
+import CreateUnit from './pages/FirstAccess/CreateUnit';
 import Home from './pages/Home/Home'
 import Financial from './pages/Financial/Financial';
 import Menu from './pages/Menu/Menu';
@@ -46,6 +47,7 @@ function App() {
   return (
     <Routes>
       <Route path='/' element={<Login />}></Route>
+      <Route path='/create-unit' element={<CreateUnit />}></Route>
       <Route path='/recovery' element={<PasswordRecovery />}></Route>
       <Route path='/new-password' element={<PasswordReset />}></Route>
       <Route path='/home' element={<ProtectedRoute><Home /></ProtectedRoute>}></Route>

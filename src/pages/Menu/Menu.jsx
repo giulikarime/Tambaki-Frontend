@@ -52,6 +52,34 @@ function Menu() {
     const [selectedMenu, setSelectedMenu] = useState(null);
     const user = getLoggedUser();
 
+    const filtersContainerRef = useRef(null);
+    const isDragging = useRef(false);
+    const startX = useRef(0);
+    const scrollLeftStart = useRef(0);
+
+    function handleFiltersMouseDown(e) {
+        const el = filtersContainerRef.current;
+        isDragging.current = true;
+        el.classList.add('grabbing');
+        startX.current = e.pageX - el.offsetLeft;
+        scrollLeftStart.current = el.scrollLeft;
+    }
+
+    function handleFiltersMouseLeaveOrUp() {
+        const el = filtersContainerRef.current;
+        isDragging.current = false;
+        el.classList.remove('grabbing');
+    }
+
+    function handleFiltersMouseMove(e) {
+        if (!isDragging.current) return;
+        e.preventDefault();
+        const el = filtersContainerRef.current;
+        const x = e.pageX - el.offsetLeft;
+        const walk = x - startX.current;
+        el.scrollLeft = scrollLeftStart.current - walk;
+    }
+
     const [menu, setMenu] = useState([]);
     const [isLoadingMenu, setIsLoadingMenu] = useState(true);
 
@@ -80,15 +108,18 @@ function Menu() {
 
     const [imageFilesToUpload, setImageFilesToUpload] = useState([]);
 
-    const filtersModal = ["Categorias", "Etiquetas"];
+    const filtersModal = ["Etiquetas", "Alergênicos"];
     const filtersData = {
-        "Categorias": menuEnums.category,
         "Etiquetas": tags,
+        "Alergênicos": itensEnums.allergens,
     };
     const [selectedModalFilters, setSelectedModalFilters] = useState({
-        "Categorias": null,
         "Etiquetas": null,
+        "Alergênicos": null,
     });
+
+    // ===================== Filtro horizontal por Categorias =====================
+    const [filterCategoryIsClicked, setFilterCategoryIsClicked] = useState(0);
     
     const [filterProductModalIsOpen, setFilterProductModalIsOpen] = useState(false);
     const [expanded, setExpand] = useState(false);
@@ -597,10 +628,12 @@ function Menu() {
 
     // Lógica para filtrar os pratos com tratamento universal para etiquetas
     const filteredMenu = menu.filter((item) => {
-        const selectedCategory = selectedModalFilters["Categorias"];
         const selectedTagFilter = selectedModalFilters["Etiquetas"];
 
-        const matchesCategory = !selectedCategory || item.category === selectedCategory;
+        // Filtro horizontal por categoria (índice 0 = "Todos")
+        const categoryButtons = ["Todos", ...(menuEnums.category ?? [])];
+        const selectedCategory = categoryButtons[filterCategoryIsClicked];
+        const matchesCategory = selectedCategory === "Todos" || item.category === selectedCategory;
         
         let matchesTag = true;
         if (selectedTagFilter !== null && selectedTagFilter !== undefined) {
@@ -629,7 +662,17 @@ function Menu() {
             }
         }
 
-        return matchesCategory && matchesTag;
+        const selectedAllergenFilter = selectedModalFilters["Alergênicos"];
+        let matchesAllergen = true;
+        if (selectedAllergenFilter) {
+            if (Array.isArray(item.allergens)) {
+                if (!item.allergens.includes(selectedAllergenFilter)) matchesAllergen = false;
+            } else if (item.allergens !== selectedAllergenFilter) {
+                matchesAllergen = false;
+            }
+        }
+
+        return matchesCategory && matchesTag && matchesAllergen;
     });
 
     return (
@@ -652,10 +695,23 @@ function Menu() {
                                     id='btn-funnel-base'
                                     className="btn-stock-base">Filtrar <Funnel size={20} /></button>
                             </div>
+
                         </div>
                         <p style={{ color: '#777171ff' }}>
                             {canEditMenu ? 'Visualize e edite seu cardápio.' : 'Visualize seu cardápio.'}
                         </p>
+                        {/* Filtros horizontais por Categoria */}
+                            <div ref={filtersContainerRef} className="filters-container" onMouseDown={handleFiltersMouseDown} onMouseMove={handleFiltersMouseMove} onMouseUp={handleFiltersMouseLeaveOrUp} onMouseLeave={handleFiltersMouseLeaveOrUp} style={{display:'flex',flexDirection:'row',gap:8,marginTop:12}}>
+                                {["Todos", ...(menuEnums.category ?? [])].map((name, index) => (
+                                    <button
+                                        key={index}
+                                        onClick={() => setFilterCategoryIsClicked(index)}
+                                        className={`btn-category-filter ${filterCategoryIsClicked === index ? 'clicked' : 'notClicked'}`}
+                                    >
+                                        {String(name).replaceAll('_', ' ')}
+                                    </button>
+                                ))}
+                            </div>
                     </div>
                     <div className="menu-items-grid">
                         {isLoadingMenu ? (
