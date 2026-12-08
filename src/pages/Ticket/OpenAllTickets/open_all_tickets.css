@@ -1,16 +1,16 @@
-main{
+main {
     width: 100vw;
     height: 93vh;
     background-color: #fff8e9; 
 }
 
-main:has(> #sidebar):has(#principal-menu-tickets){
+main:has(> #sidebar):has(#principal-menu-tickets) {
     display: flex;
     flex-direction: row;
     align-items: flex-start;
 }
 
-#principal-menu-tickets{
+#principal-menu-tickets {
     width: 70%;
     position: relative;
     margin: 100px auto 0;
@@ -19,25 +19,25 @@ main:has(> #sidebar):has(#principal-menu-tickets){
     gap: 40px;
 }
 
-#top-container-tickets{
+#top-container-tickets {
     display: flex;
     flex-direction: column;
     gap: 30px;
 }
 
-.top-group-text{
+.top-group-text {
     display: flex;
     flex-direction: row;
     align-items: center;
     gap: 20px;
 }
 
-.tickets-container{
+.tickets-container {
     --table-size: 90px;
     --table-gap: 16px;
     width: min(100%, calc(6 * var(--table-size) + 4 * var(--table-gap)));
     box-sizing: content-box;
-    padding: px;
+    padding: 4px;
     display: grid;
     grid-template-rows: repeat(2, var(--table-size));
     grid-auto-flow: column;
@@ -55,12 +55,12 @@ main:has(> #sidebar):has(#principal-menu-tickets){
     display: none;
 }
 
-.tickets-empty-message{
+.tickets-empty-message {
     width: max-content;
     white-space: nowrap;
 }
 
-.selected-table{
+.selected-table {
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -77,51 +77,51 @@ main:has(> #sidebar):has(#principal-menu-tickets){
     cursor: pointer;
 }
 
-.selected-table.select{
+.selected-table.select {
     background-color: #1b1343;
     color: white;
     border: 2px solid #1b1343;
 }
 
-.selected-table.not-select{
+.selected-table.not-select {
     background-color: transparent;
     color: black;
     border: 2px solid #000000;
 }
 
-.selected-table.occupied{
+.selected-table.occupied {
     background-color: transparent;
     color: rgb(134, 134, 134);
     border: 2px solid rgb(134, 134, 134);
     cursor: pointer;
 }
 
-.selected-table.busy{
+.selected-table.busy {
     background-color: transparent;
     color: black;
     border: 2px solid #f5ae47;
     cursor: pointer;
 }
 
-.clients-list{
+.clients-list {
     display: flex;
     flex-direction: column;
     gap: 30px;
 }
 
-.client-records{
+.client-records {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
 
-.container-client-card{
+.container-client-card {
     display: flex;
     flex-direction: row;
     gap: 3%;
 }
 
-.button-add-client{
+.button-add-client {
     background-color: #f5ae47;
     padding: 10px 15px;
     border-radius: 30px;
@@ -132,7 +132,7 @@ main:has(> #sidebar):has(#principal-menu-tickets){
 
 .client-card,
 .client-card.blue,
-.close-order-button.blue{
+.close-order-button.blue {
     min-height: 38px;
     padding: 8px 0;
     border: none;
@@ -142,7 +142,7 @@ main:has(> #sidebar):has(#principal-menu-tickets){
     text-align: left;
 }
 
-.client-card{
+.client-card {
     box-sizing: border-box;
     display: flex;
     align-items: center;
@@ -152,4 +152,236 @@ main:has(> #sidebar):has(#principal-menu-tickets){
     border: 1px solid gray;
     border-radius: 30px;
     padding: 10px 12px;
+}
+
+/* ===== Telas pequenas (Responsivo) ===== */
+@media (max-width: 768px) {
+    #root:has(#principal-menu-tickets) {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+    }
+
+    #root:has(#principal-menu-tickets) > :not(main) {
+        flex-shrink: 0;
+    }
+
+    main:has(#principal-menu-tickets) {
+        flex: 1;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    main:has(> #sidebar):has(#principal-menu-tickets) {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    main:has(#principal-menu-tickets) #sidebar {
+        height: 64px;
+        max-height: 64px;
+        min-height: 0;
+    }
+
+    #principal-menu-tickets {
+        --table-size: 82px;
+        --row-gap: 18px;
+        --content-width: 320px;
+        width: 100%;
+        margin: 0;
+        padding: 36px 20px 96px;
+        box-sizing: border-box;
+        align-items: center;
+        gap: 22px;
+    }
+
+    #top-container-tickets,
+    .tickets-container,
+    .clients-list {
+        width: min(100%, var(--content-width));
+    }
+
+    #top-container-tickets {
+        gap: 12px;
+    }
+
+    .top-group-text {
+        gap: 8px;
+        flex-wrap: nowrap;
+    }
+
+    .top-group-text .btn-back-base {
+        flex-shrink: 0;
+    }
+
+    /* Título em uma única linha */
+    .top-group-text h1 {
+        font-size: clamp(15px, 4.5vw, 17px);
+        white-space: nowrap;
+        color: #1e1245;
+        margin: 0;
+    }
+
+    #top-container-tickets p {
+        font-size: 12px;
+        margin: 0;
+    }
+
+    /* Grade 3x3 com rolagem vertical delimitada */
+    .tickets-container {
+        box-sizing: border-box;
+        height: calc(3 * var(--table-size) + 2 * var(--row-gap) + 8px);
+        padding: 4px 2px;
+        grid-template-columns: repeat(3, var(--table-size));
+        grid-template-rows: none;
+        grid-auto-rows: var(--table-size);
+        grid-auto-flow: row;
+        align-content: start;
+        justify-content: space-between;
+        gap: var(--row-gap) 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        touch-action: pan-y;
+        cursor: default;
+    }
+
+    .tickets-container > p,
+    .tickets-empty-message {
+        grid-column: 1 / -1;
+        width: 100%;
+        white-space: normal;
+        text-align: center;
+        font-size: 13px;
+    }
+
+    .selected-table {
+        border-radius: 18px;
+        font-size: 12px;
+        gap: 2px;
+    }
+
+    .selected-table p {
+        margin: 0;
+    }
+
+    .selected-table b {
+        font-size: 20px;
+        font-weight: 400;
+    }
+
+    .selected-table.not-select {
+        border: 1.5px solid #75628f;
+        color: #1e1245;
+    }
+
+    .selected-table.select {
+        background-color: #1e1245;
+        border: 1.5px solid #1e1245;
+        color: #ffffff;
+        font-weight: 700;
+    }
+
+    .selected-table.select b {
+        font-weight: 700;
+    }
+
+    .selected-table.occupied {
+        border: 1.5px solid #bcb0c4;
+        color: #8a8590;
+    }
+
+    /* Lista de Clientes */
+    .clients-list {
+        gap: 14px;
+    }
+
+    .clients-list > div:first-child {
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px !important;
+    }
+
+    .clients-list h1 {
+        font-size: 19px;
+        color: #1e1245;
+        margin: 0;
+        flex-shrink: 0;
+    }
+
+    /* Botão "Adicionar Comanda a Mesa X" com fonte maior */
+    .button-add-client {
+        width: auto;
+        padding: 9px 14px;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+        border: none;
+        border-radius: 18px;
+        color: #1e1245;
+        cursor: pointer;
+    }
+
+    .client-records {
+        gap: 10px;
+    }
+
+    .client-records > p {
+        font-size: 13px;
+        color: #777171;
+        margin: 0;
+    }
+
+    .container-client-card {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .client-card {
+        min-height: 36px;
+        padding: 8px 12px;
+        font-size: 12px;
+        border-radius: 18px;
+        border: 1px solid #8a8590;
+        color: #1e1245;
+    }
+
+    /* Primeiro item (nome do cliente / reserva) */
+    .container-client-card > .client-card:first-child {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .container-client-card > .client-card:first-child span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        gap: 6px !important;
+    }
+
+    .container-client-card > .client-card:first-child svg {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+    }
+
+    /* Segundo item (botão de ação: Iniciar Comanda / Fechar Comanda) */
+    .container-client-card > .client-card:last-child {
+        flex-shrink: 0;
+        justify-content: center;
+        background-color: #f5ae47;
+        border: none;
+        color: #1e1245;
+        font-weight: 700;
+        padding: 8px 14px;
+        cursor: pointer;
+    }
 }

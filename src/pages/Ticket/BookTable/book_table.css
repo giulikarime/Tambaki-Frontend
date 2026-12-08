@@ -1,16 +1,16 @@
-main{
+main {
     width: 100vw;
     height: 93vh;
     background-color: #fff8e9;
 }
 
-main:has(> #sidebar):has(#principal-menu-order){
+main:has(> #sidebar):has(#principal-menu-order) {
     display: flex;
     flex-direction: row;
     align-items: flex-start;
 }
 
-#principal-menu-order{
+#principal-menu-order {
     width: 70%;
     position: relative;
     margin: 100px auto 0;
@@ -19,7 +19,7 @@ main:has(> #sidebar):has(#principal-menu-order){
     gap: 40px;
 }
 
-.content-inputs{
+.content-inputs {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
@@ -27,14 +27,14 @@ main:has(> #sidebar):has(#principal-menu-order){
     gap: 30px;
 }
 
-.reservation-instruction{
+.reservation-instruction {
     width: 100%;
     margin: 12px 0;
     color: #777171;
     text-align: left;
 }
 
-.input-client-order-reserve{
+.input-client-order-reserve {
     width: 100%;
     padding: 12px 16px;
     box-sizing: border-box;
@@ -47,14 +47,14 @@ main:has(> #sidebar):has(#principal-menu-order){
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
-#sec-container{
+#sec-container {
     display: flex;
     flex-direction: row;
     width: 100%;
     justify-content: space-between;
 }
 
-#tables-list-order{
+#tables-list-order {
     width: 55%;
     display: grid;
     grid-template-rows: repeat(2, 1fr);
@@ -71,7 +71,7 @@ main:has(> #sidebar):has(#principal-menu-order){
     display: none;
 }
 
-.selected-table{
+.selected-table {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -87,26 +87,26 @@ main:has(> #sidebar):has(#principal-menu-order){
     cursor: pointer;
 }
 
-.selected-table.select{
+.selected-table.select {
     background-color: #1b1343;
     color: white;
     border: 2px solid #1b1343;
 }
 
-.selected-table.not-select{
+.selected-table.not-select {
     background-color: transparent;
     color: black;
     border: 2px solid #000000;
 }
 
-.selected-table.occupied{
+.selected-table.occupied {
     background-color: #f1f1f1;
     color: rgb(134, 134, 134);
     border: 2px solid rgb(184, 184, 184);
     cursor: pointer;
 }
 
-#clients-list{
+#clients-list {
     width: 300px;
     height: auto;
     background-color: #f5ae47;
@@ -114,15 +114,15 @@ main:has(> #sidebar):has(#principal-menu-order){
     box-shadow: 5px 5px 10px rgba(139, 85, 31, 0.5);
 }
 
-#post-it-fix{
+#post-it-fix {
     width: 100px;
     height: 40px;
     background-color: #d95064;
-    transform: translate(95px,-40px) rotate(1.5deg);
+    transform: translate(95px, -40px) rotate(1.5deg);
     box-shadow: 1px 1px 5px rgba(139, 85, 31, 0.5);
 }
 
-#btn-select-table{
+#btn-select-table {
     width: 200px;
     padding: 12px 16px;
     font-size: 15px;
@@ -135,14 +135,228 @@ main:has(> #sidebar):has(#principal-menu-order){
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
-#btn-select-table:hover{
+#btn-select-table:hover {
     box-shadow: 0px 0px 4px rgb(145, 56, 56);
 }
 
-.align-client-table{
+.align-client-table {
     display: flex;
     flex-direction: column;
     flex: 1 1 190px;
     min-width: 190px;
     width: auto;
+}
+
+/* ===== Telas pequenas (Responsivo) ===== */
+@media (max-width: 768px) {
+    #root:has(#principal-menu-order) {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+    }
+
+    #root:has(#principal-menu-order) > :not(main) {
+        flex-shrink: 0;
+    }
+
+    main:has(#principal-menu-order) {
+        flex: 1;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    main:has(> #sidebar):has(#principal-menu-order) {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    main:has(#principal-menu-order) #sidebar {
+        height: 64px;
+        max-height: 64px;
+        min-height: 0;
+    }
+
+    #principal-menu-order {
+        --table-size: 76px;
+        --row-gap: 18px;
+        --content-width: 280px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 36px 24px 96px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+    }
+
+    /* Todos os blocos internos compartilham exatamente a mesma coluna central */
+    #principal-menu-order > *,
+    #sec-container,
+    #principal-menu-order .actions-buttons {
+        width: min(100%, var(--content-width));
+        margin-inline: auto;
+        box-sizing: border-box;
+    }
+
+    #principal-menu-order .groups-top-container,
+    #principal-menu-order .top-group-text {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 12px;
+        width: 100%;
+    }
+
+    #principal-menu-order .groups-top-container h1,
+    #principal-menu-order .top-group-text h1 {
+        font-size: 20px;
+        color: #1e1245;
+        margin: 0;
+        white-space: nowrap;
+    }
+
+    .reservation-instruction {
+        font-size: 12px;
+        margin: 10px 0 14px;
+        color: #777171;
+    }
+
+    /* Inputs perfeitamente alinhados às margens esquerda e direita do container */
+    .content-inputs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px 12px;
+        width: 100%;
+    }
+
+    .align-client-table {
+        grid-column: 1 / -1;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .align-client-table label {
+        display: none;
+    }
+
+    /* Os 2 últimos campos (Qntd de Pessoas e Data/Hora) ocupam 1 coluna cada */
+    .content-inputs > .align-client-table:nth-last-child(-n+2) {
+        grid-column: span 1;
+        width: 100%;
+        max-width: none;
+    }
+
+    .input-client-order-reserve {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        height: 36px;
+        padding: 8px 14px;
+        font-size: 12px;
+        border: none;
+        border-radius: 14px;
+        background-color: #efefef;
+        color: #333333;
+        margin: 0;
+    }
+
+    #clients-list {
+        display: none;
+    }
+
+    #sec-container {
+        display: flex;
+        justify-content: center;
+    }
+
+    /* Grade 3x3 alinhada às mesmas bordas dos inputs com rolagem vertical */
+    #tables-list-order {
+        box-sizing: border-box;
+        width: 100%;
+        height: calc(3 * var(--table-size) + 2 * var(--row-gap) + 8px);
+        padding: 4px 0;
+        grid-template-columns: repeat(3, var(--table-size));
+        grid-template-rows: none;
+        grid-auto-rows: var(--table-size);
+        grid-auto-flow: row;
+        align-content: start;
+        justify-content: space-between;
+        gap: var(--row-gap) 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        touch-action: pan-y;
+        cursor: default;
+    }
+
+    #tables-list-order > p {
+        grid-column: 1 / -1;
+        text-align: center;
+        font-size: 13px;
+    }
+
+    .selected-table {
+        box-sizing: border-box;
+        width: var(--table-size);
+        height: var(--table-size);
+        padding: 4px;
+        border-radius: 18px;
+        font-size: 12px;
+        gap: 2px;
+    }
+
+    .selected-table p {
+        margin: 0;
+    }
+
+    .selected-table b {
+        font-size: 20px;
+        font-weight: 400;
+    }
+
+    .selected-table.not-select {
+        background-color: transparent;
+        border: 1.5px solid #75628f;
+        color: #1e1245;
+    }
+
+    .selected-table.select {
+        background-color: #1e1245;
+        border: 1.5px solid #1e1245;
+        color: #ffffff;
+        font-weight: 700;
+    }
+
+    .selected-table.select b {
+        font-weight: 700;
+    }
+
+    .selected-table.occupied {
+        background-color: transparent;
+        border: 1.5px solid #bcb0c4;
+        color: #8a8590;
+    }
+
+    #principal-menu-order .actions-buttons {
+        display: flex;
+        justify-content: flex-start;
+    }
+
+    #btn-select-table {
+        align-self: flex-start;
+        width: 152px;
+        padding: 11px 14px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #1e1245;
+        background-color: #f5ae47;
+        border: none;
+        border-radius: 14px;
+    }
 }
