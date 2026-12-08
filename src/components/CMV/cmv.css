@@ -272,6 +272,10 @@
     margin-top: 8px;
 }
 
+.cmv-summary-percent-card .cmv-summary-value-row {
+    flex: 1;
+}
+
 .cmv-summary-value-row strong {
     font-size: 32px;
     font-weight: 600;
@@ -334,13 +338,16 @@
     position: absolute;
     top: 2px;
     right: 6px;
+    max-width: calc(100% - 12px);
     z-index: 3;
     box-shadow: 0 2px 8px rgba(25, 20, 68, 0.14);
-    white-space: nowrap;
+    white-space: normal;
+    text-align: right;
 }
 
 .cmv-donut-content {
     display: flex;
+    flex: 1;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
@@ -348,7 +355,7 @@
 
 .cmv-donut-svg {
     width: 225px;
-    max-width: 56%;
+    max-width: 42%;
     height: auto;
     flex-shrink: 0;
 }
@@ -373,9 +380,9 @@
 
 .cmv-donut-legend {
     list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px 6px;
     flex: 1;
     min-width: 0;
     padding: 0;
@@ -482,9 +489,16 @@
 
     .cmv-donut-content {
         flex-direction: column;
+        justify-content: center;
     }
 
     .cmv-donut-svg {
+        width: 225px;
         max-width: 240px;
+    }
+
+    .cmv-donut-legend {
+        flex: initial;
+        width: 100%;
     }
 }

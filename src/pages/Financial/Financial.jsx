@@ -25,8 +25,11 @@ import {
     somarCustoProdutos,
 } from "../../utils/profitUtils";
 import { calcularMaiorCategoriaClientes } from "../../utils/clientsCostsUtils";
-import { calcularTendenciaCmvMensal } from "../../utils/cmvUtils";
+import { calcularTendenciaCmvMensal, separarCmvPorMesesDeCustos, somarCmvDosCustos } from "../../utils/cmvUtils";
 import { canEditResource, getAccessLevel } from "../../utils/access";
+import { getCmvPlannings, saveCmvPlanning } from "../../services/cmvPlanning";
+import LoadingMessage from "../../components/LoadingMessage";
+import { getCached, hasCached } from "../../services/cache";
 
 function Financial(){
 
@@ -44,21 +47,40 @@ function Financial(){
 
     const month = new Date().toLocaleString('pt-BR', { month: 'long' });
     const year = presentDate.getFullYear();
+    const cmvPlanningCacheKey = `cmv-planning:${year}`;
 
-    const [myCosts,setMyCosts] = useState([]);
-    const [myOrders, setMyOrders] = useState([]);
-    const [myProducts, setMyProducts] = useState([]);
-    const [myMenu, setMyMenu] = useState([]);
-    const [loadingCosts, setLoadingCosts] = useState(true);
-    const [loadingOrders, setLoadingOrders] = useState(true);
-    const [loadingProducts, setLoadingProducts] = useState(true);
-    const [costsLoaded, setCostsLoaded] = useState(false);
-    const [ordersLoaded, setOrdersLoaded] = useState(false);
-    const [productsLoaded, setProductsLoaded] = useState(false);
+    const [myCosts,setMyCosts] = useState(() => getCached('costs:list') ?? []);
+    const [myOrders, setMyOrders] = useState(() => getCached('orders:list') ?? []);
+    const [myProducts, setMyProducts] = useState(() => getCached('costs:financial-products') ?? []);
+    const [myMenu, setMyMenu] = useState(() => getCached('menu:list') ?? []);
+    const [cmvPlannings, setCmvPlannings] = useState(() => getCached(cmvPlanningCacheKey) ?? []);
+    const [loadingCosts, setLoadingCosts] = useState(() => !hasCached('costs:list'));
+    const [loadingOrders, setLoadingOrders] = useState(() => !hasCached('orders:list'));
+    const [loadingProducts, setLoadingProducts] = useState(() => !hasCached('costs:financial-products'));
+    const [loadingCmvPlannings, setLoadingCmvPlannings] = useState(() => !hasCached(cmvPlanningCacheKey));
+    const [isSavingCmvPlanning, setIsSavingCmvPlanning] = useState(false);
+    const [costsLoaded, setCostsLoaded] = useState(() => hasCached('costs:list'));
+    const [ordersLoaded, setOrdersLoaded] = useState(() => hasCached('orders:list'));
+    const [productsLoaded, setProductsLoaded] = useState(() => hasCached('costs:financial-products'));
     const [selectedCost,setSelectedCost] = useState('');
 
+    const totalCombinedCosts = somarCustosFixosEVariaveis(myCosts);
+    const combinedCostsTrend = calcularTendenciaMensal(myCosts);
+    const totalRevenue = calcularFaturamento(myOrders);
+    const totalProductCost = somarCustoProdutos(myProducts);
+
+    const cmvFromCosts = somarCmvDosCustos(myCosts);              // <- aqui, depois do totalProductCost
+    const hasCostCmv = cmvFromCosts > 0;
+    const totalCmv = hasCostCmv ? cmvFromCosts : totalProductCost;
+    const cmvTrend = calcularTendenciaCmvMensal(
+        myProducts, year, hasCostCmv ? separarCmvPorMesesDeCustos(myCosts, year) : null
+    );
+
+    const totalProfit = calcularLucro(totalRevenue, totalCombinedCosts);
+    // ... resto igual
+
     async function handleGetCosts() {
-        setLoadingCosts(true);
+        if (!costsLoaded) setLoadingCosts(true);
         try {
             const cost_value = await getCosts();
             setMyCosts(Array.isArray(cost_value) ? cost_value : []);
@@ -71,44 +93,59 @@ function Financial(){
     }
 
     async function handleGetOrdersAndProducts() {
-        setLoadingOrders(true);
-        setLoadingProducts(true);
+        if (!ordersLoaded) setLoadingOrders(true);
+        if (!productsLoaded) setLoadingProducts(true);
+        if (!hasCached(cmvPlanningCacheKey)) setLoadingCmvPlannings(true);
 
-        const [ordersRes, productsRes, menuRes] = await Promise.allSettled([
-            getOrders(),
-            getFinancialProducts(),
-            getAccessLevel() === 'Master' ? getMenu() : Promise.resolve([]),
-        ]);
+        const loadOrders = async () => {
+            try {
+                const orders = await getOrders();
+                setMyOrders(Array.isArray(orders) ? orders : []);
+                setOrdersLoaded(true);
+            } catch (error) {
+                console.error("Não foi possível carregar as comandas.", error);
+            } finally {
+                setLoadingOrders(false);
+            }
+        };
 
-        if (ordersRes.status === 'fulfilled') {
-            setMyOrders(Array.isArray(ordersRes.value) ? ordersRes.value : []);
-            setOrdersLoaded(true);
-        } else {
-            console.error("Não foi possível carregar as comandas.", ordersRes.reason);
-        }
-        setLoadingOrders(false);
+        const loadProducts = async () => {
+            try {
+                const products = await getFinancialProducts();
+                setMyProducts(Array.isArray(products) ? products : []);
+                setProductsLoaded(true);
+            } catch (error) {
+                console.error("Não foi possível carregar os produtos.", error);
+            } finally {
+                setLoadingProducts(false);
+            }
+        };
 
-        if (productsRes.status === 'fulfilled') {
-            setMyProducts(Array.isArray(productsRes.value) ? productsRes.value : []);
-            setProductsLoaded(true);
-        } else {
-            console.error("Não foi possível carregar os produtos.", productsRes.reason);
-        }
-        setLoadingProducts(false);
+        const loadMenu = async () => {
+            try {
+                const menu = getAccessLevel() === 'Master' ? await getMenu() : [];
+                setMyMenu(Array.isArray(menu) ? menu : []);
+            } catch (error) {
+                console.error("Não foi possível carregar o cardápio.", error);
+            }
+        };
 
-        if (menuRes.status === 'fulfilled') {
-            setMyMenu(Array.isArray(menuRes.value) ? menuRes.value : []);
-        } else {
-            console.error("Não foi possível carregar o cardápio.", menuRes.reason);
-        }
+        const loadCmvPlannings = async () => {
+            try {
+                const plannings = await getCmvPlannings(year);
+                setCmvPlannings(Array.isArray(plannings) ? plannings : []);
+            } catch (error) {
+                console.error("Não foi possível carregar o planejamento de CMV.", error);
+                setFormError(error?.message || "Não foi possível carregar o planejamento de CMV.");
+                setAlertType('error');
+                setAlertModalIsOpen(true);
+            } finally {
+                setLoadingCmvPlannings(false);
+            }
+        };
+
+        await Promise.all([loadOrders(), loadProducts(), loadMenu(), loadCmvPlannings()]);
     }
-
-    const totalCombinedCosts = somarCustosFixosEVariaveis(myCosts);
-    const combinedCostsTrend = calcularTendenciaMensal(myCosts);
-    const totalRevenue = calcularFaturamento(myOrders);
-    const totalProductCost = somarCustoProdutos(myProducts);
-    const cmvTrend = calcularTendenciaCmvMensal(myProducts);
-    const totalProfit = calcularLucro(totalRevenue, totalCombinedCosts);
     const breakEvenDays = calcularPontoDeEquilibrioDias({
         faturamento: totalRevenue,
         cmv: totalProductCost,
@@ -117,7 +154,7 @@ function Financial(){
     const topCategoryInfo = calcularMaiorCategoriaClientes(myOrders, myMenu);
 
     const profitSubtitle = loadingOrders
-        ? 'Carregando dados...'
+        ? <LoadingMessage>Carregando dados...</LoadingMessage>
         : !ordersLoaded
             ? 'Indisponível no momento'
             : breakEvenDays === null
@@ -129,9 +166,9 @@ function Financial(){
     const cardsData = [
         {
             label: 'Custo de Mercadoria Vendida',
-            value: loadingProducts ? '...' : productsLoaded ? formatCompactCurrency(totalProductCost) : '--',
-            subtitle: loadingProducts ? 'Carregando dados...' : productsLoaded ? `${cmvTrend.percentChange}% vs. mês anterior` : 'Indisponível no momento',
-            button: false,
+            value: (loadingProducts || loadingCosts) ? '...' : (productsLoaded || costsLoaded) ? formatCompactCurrency(totalCmv) : '--',
+            subtitle: loadingProducts ? <LoadingMessage>Carregando dados...</LoadingMessage> : productsLoaded ? `${cmvTrend.percentChange}% vs. mês anterior` : 'Indisponível no momento',
+            button: true,
             id: 'yellow',
             selected: 'CMV',
             action: ()=>setAddCMVModalIsOpen(!addCMVModalIsOpen),
@@ -139,7 +176,7 @@ function Financial(){
         {
             label: 'Custos Fixos e Variáveis',
             value: loadingCosts ? '...' : costsLoaded ? formatCompactCurrency(totalCombinedCosts) : '--',
-            subtitle: loadingCosts ? 'Carregando dados...' : costsLoaded ? `${combinedCostsTrend.percentChange}% vs. mês anterior` : 'Indisponível no momento',
+            subtitle: loadingCosts ? <LoadingMessage>Carregando dados...</LoadingMessage> : costsLoaded ? `${combinedCostsTrend.percentChange}% vs. mês anterior` : 'Indisponível no momento',
             button: true,
             id: 'orange',
             selected: 'Custos',
@@ -149,7 +186,7 @@ function Financial(){
             label: 'Lucro e Ponto de Equilíbrio',
             value: (loadingOrders || loadingCosts) ? '...' : (ordersLoaded && costsLoaded) ? formatCompactCurrency(totalProfit) : '--',
             subtitle: profitSubtitle,
-            button: true,
+            button: false,
             id: 'blue',
             selected: 'Lucro',
             action: ()=>setAddProfitPointModalIsOpen(!addProfitPointModalIsOpen),
@@ -157,7 +194,7 @@ function Financial(){
         {
             label: 'Maiores Gastos dos Clientes',
             value: loadingOrders ? '...' : ordersLoaded ? topCategoryInfo.categoryLabel : '--',
-            subtitle: loadingOrders ? 'Carregando dados...' : ordersLoaded ? `${topCategoryInfo.percentage}% do faturamento` : 'Indisponível no momento',
+            subtitle: loadingOrders ? <LoadingMessage>Carregando dados...</LoadingMessage> : ordersLoaded ? `${topCategoryInfo.percentage}% do faturamento` : 'Indisponível no momento',
             button: false,
             id: 'dark-blue',
             selected: 'Clientes',
@@ -172,10 +209,14 @@ function Financial(){
         {label: 'Tipo de Custo', mode: 'select', placeholderEdit: 'costType'},
     ]
 
-    const [costEnums, setCostsEnums] = useState({
+    const [costEnums, setCostsEnums] = useState(() => getCached('costs:enums') ?? {
         costCategory: [],
-        costType: []
+        costType: [],
     });
+    const [addCostModalIsOpen, setAddCostModalIsOpen] = useState(false);
+    const [addCMVModalIsOpen, setAddCMVModalIsOpen] = useState(false);
+    const [addProfitPointModalIsOpen, setAddProfitPointModalIsOpen] = useState(false);
+    const [addClientCostModalIsOpen, setAddClientCostModalIsOpen] = useState(false);
 
     useEffect(()=>{
         handleGetCosts();
@@ -183,6 +224,8 @@ function Financial(){
     },[])
 
     useEffect(() => {
+        if (!addCostModalIsOpen) return;
+
         async function get_enums() {
             try {
                 const enums_costs = await getCostsEnums();
@@ -192,11 +235,7 @@ function Financial(){
             }
         }
         get_enums();
-    }, []);
-
-    const [addCostModalIsOpen, setAddCostModalIsOpen] = useState(false);
-    const [addProfitPointModalIsOpen, setAddProfitPointModalIsOpen] = useState(false);
-    const [addClientCostModalIsOpen, setAddClientCostModalIsOpen] = useState(false);
+    }, [addCostModalIsOpen]);
 
     const [selectCard,setSelectedCard] = useState('CMV');
 
@@ -229,6 +268,55 @@ function Financial(){
             setFormError(error.message || "Erro ao cadastrar o custo.");
             setAlertType('error');
             setAlertModalIsOpen(true);
+        }
+    }
+
+    async function handleCreateCmvPlanning(event) {
+        event.preventDefault();
+        setFormError('');
+        setFormSuccess('');
+        setAlertType('');
+
+        const form = event.currentTarget;
+        const formData = new FormData(form);
+        const payload = {
+            year: Number(formData.get('year')),
+            month: Number(formData.get('month')),
+            plannedAmount: Number(formData.get('plannedAmount')),
+        };
+
+        if (
+            !Number.isInteger(payload.year) ||
+            !Number.isInteger(payload.month) ||
+            !Number.isFinite(payload.plannedAmount) ||
+            payload.plannedAmount < 0
+        ) {
+            setFormError("Informe mês, ano e uma meta de CMV válida.");
+            setAlertType('error');
+            setAlertModalIsOpen(true);
+            return;
+        }
+
+        setIsSavingCmvPlanning(true);
+        try {
+            const savedPlanning = await saveCmvPlanning(payload);
+            setCmvPlannings((current) => [
+                ...current.filter(
+                    (planning) => planning.year !== savedPlanning.year || planning.month !== savedPlanning.month,
+                ),
+                ...(savedPlanning.year === year ? [savedPlanning] : []),
+            ].sort((a, b) => a.month - b.month));
+            setAddCMVModalIsOpen(false);
+            form.reset();
+            setFormSuccess("Planejamento de CMV salvo com sucesso!");
+            setAlertType('success');
+            setAlertModalIsOpen(true);
+        } catch (error) {
+            setFormError(error.message || "Erro ao salvar o planejamento de CMV.");
+            setAlertType('error');
+            setAlertModalIsOpen(true);
+        } finally {
+            setIsSavingCmvPlanning(false);
         }
     }
 
@@ -318,18 +406,8 @@ function Financial(){
                                 <button className="btn-back-base" onClick={()=>navigate(-1)}><ChevronLeft></ChevronLeft></button>
                                 <h1>Dashboard Financeiro</h1>
                             </div>
-                            <div className="groups-top-container">
-                                <button
-                                    onClick={()=>setSelectedCard('Lucro')}
-                                    className="btn-stock-base">Gerenciar Custos e Lucro
-                                </button>
-                                <button
-                                    onClick={()=>setFilterModalIsOpen(!filterModalIsOpen)}
-                                    className="btn-stock-base btn-funnel-base">Filtrar <Funnel size={20}></Funnel>
-                                </button>
-                            </div>
                         </div>
-                        <p style={{ color: '#777171ff' }}>Unidade XYZ - {month.charAt(0).toUpperCase() + month.slice(1)} {year}</p>
+                        <p style={{ color: '#777171ff' }}>Unidade Sabor&Cia - {month.charAt(0).toUpperCase() + month.slice(1)} {year}</p>
                     </div>
                     <div className="cards-dashboard">
                         {cardsData.map((card,index)=>(
@@ -356,9 +434,72 @@ function Financial(){
                         ))}
                     </div>
                     <div>
-                        {selectCard === 'CMV' ? (<CMV products={myProducts} orders={myOrders} loading={loadingProducts || loadingOrders} />) : selectCard === 'Custos' ? (<Costs costs={myCosts} loading={loadingCosts} />) : selectCard === 'Lucro' ? (<ProfitPoint orders={myOrders} costs={myCosts} products={myProducts} loading={loadingCosts || loadingOrders} />) : selectCard === 'Clientes' ? (<ClientsCosts orders={myOrders} menu={myMenu} products={myProducts} loading={loadingOrders} />) : null}
+                        {selectCard === 'CMV' ? (
+                            <CMV
+                                products={myProducts}
+                                orders={myOrders}
+                                costs={myCosts}
+                                plannings={cmvPlannings}
+                                loading={loadingProducts || loadingOrders || loadingCmvPlannings || loadingCosts}
+                            />
+                        ) : selectCard === 'Custos' ? (
+                            <Costs costs={myCosts} loading={loadingCosts} />
+                        ) : selectCard === 'Lucro' ? (
+                            <ProfitPoint orders={myOrders} costs={myCosts} products={myProducts} loading={loadingCosts || loadingOrders} />
+                        ) : selectCard === 'Clientes' ? (
+                            <ClientsCosts orders={myOrders} menu={myMenu} products={myProducts} loading={loadingOrders} />
+                        ) : null}
                     </div>
                 </div>
+
+                <Modal
+                    isOpen={canEditCosts && addCMVModalIsOpen}
+                    onRequestClose={() => setAddCMVModalIsOpen(false)}
+                    contentLabel="Planejamento mensal de CMV"
+                    style={modalStyle}
+                >
+                    <div className="top-container">
+                        <div className="group-one-top-container">
+                            <h2>Planejamento mensal de CMV</h2>
+                            <button
+                                type="button"
+                                onClick={() => setAddCMVModalIsOpen(false)}
+                                style={{ fontSize: 30 }}
+                            >&times;</button>
+                        </div>
+                        <p style={{ fontSize: 15, color: '#777171ff' }}>
+                            Defina a meta mensal em reais para comparar com o CMV realizado.
+                        </p>
+                    </div>
+                    <form className="form-add-costs" onSubmit={handleCreateCmvPlanning}>
+                        <div className="container-form">
+                            <div className="fields">
+                                <label htmlFor="cmv-planning-month">Mês</label>
+                                <select id="cmv-planning-month" className="input-select-model" name="month" defaultValue={presentDate.getMonth() + 1} required>
+                                    {Array.from({ length: 12 }, (_, index) => (
+                                        <option key={index + 1} value={index + 1}>
+                                            {new Date(2000, index, 1).toLocaleString('pt-BR', { month: 'long' })}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="fields">
+                                <label htmlFor="cmv-planning-year">Ano</label>
+                                <input id="cmv-planning-year" className="input-select-model" type="number" name="year" min="2000" max="3000" step="1" defaultValue={year} required />
+                            </div>
+                            <div className="fields">
+                                <label htmlFor="cmv-planning-amount">Meta de CMV (R$)</label>
+                                <input id="cmv-planning-amount" className="input-select-model" type="number" name="plannedAmount" min="0" step="0.01" placeholder="Ex.: 15000,00" required />
+                            </div>
+                            <div className="fields">
+                                <label style={{ color: 'white' }} htmlFor="">.</label>
+                                <button className="btn-modal-submit menu" type="submit" disabled={isSavingCmvPlanning}>
+                                    {isSavingCmvPlanning ? <LoadingMessage>Salvando...</LoadingMessage> : "Salvar planejamento"}
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </Modal>
 
                 <Modal
                     isOpen={canEditCosts && addCostModalIsOpen}

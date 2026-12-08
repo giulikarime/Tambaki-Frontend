@@ -3,9 +3,10 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { ChevronDown, ChevronLeft } from "lucide-react";
 import Header from "../../../components/HeaderAndSidebar/Header";
 import Sidebar from "../../../components/HeaderAndSidebar/Sidebar";
-import AlertModal from "../../../components/AlertModal";
 import { closeOrder, getOrderById } from "../../../services/orders";
 import './finish_ticket.css'
+import AlertModals from "../../../components/SucessModals/AlertModals";
+import LoadingMessage from "../../../components/LoadingMessage";
 
 const PAYMENT_METHODS = ['Dinheiro', 'Cartão de Crédito', 'Cartão de Débito', 'Pix'];
 
@@ -72,10 +73,10 @@ function FinishTicket() {
         loadOrder();
     }, [orderId, navigate])
 
-    // Depois de finalizar, volta para Abrir Comanda quando o aviso for fechado
+    // Depois de finalizar, volta para Abrir Comanda quando o aviso for fechado.
     useEffect(() => {
         if (isFinished && !alertModalIsOpen) {
-            navigate('/order_ticket');
+            navigate('/order_ticket', { replace: true });
         }
     }, [isFinished, alertModalIsOpen, navigate])
 
@@ -127,7 +128,7 @@ function FinishTicket() {
     const tableNumber = order?.table?.table_number;
     const tableLine = order
         ? `${order.nameClient}${tableNumber !== undefined ? ` - Mesa ${String(tableNumber).padStart(2, "0")} selecionada` : ''} - ID: ${order.id}`
-        : 'Carregando...';
+        : <LoadingMessage>Carregando...</LoadingMessage>;
 
     return (
         <>
@@ -137,7 +138,9 @@ function FinishTicket() {
                 <div id="ft-container">
                     <div className="ft-top">
                         <button
-                            onClick={() => navigate('/menu_ordering', { state: { orderId } })}
+                            onClick={() => isFinished
+                                ? navigate('/order_ticket', { replace: true })
+                                : navigate('/menu_ordering', { state: { orderId } })}
                             className="btn-back-base"
                         >
                             <ChevronLeft></ChevronLeft>
@@ -159,7 +162,7 @@ function FinishTicket() {
                                         </li>
                                     ))
                                 ) : isLoadingOrder ? (
-                                    <li className="ft-empty">Carregando itens da comanda...</li>
+                                    <li className="ft-empty"><LoadingMessage>Carregando itens da comanda...</LoadingMessage></li>
                                 ) : (
                                     <li className="ft-empty">Nenhum item nesta comanda.</li>
                                 )}
@@ -185,7 +188,7 @@ function FinishTicket() {
                                 onClick={handleFinalize}
                                 disabled={isSaving || isFinished}
                             >
-                                {isSaving ? "Finalizando..." : "Finalizar Comanda"}
+                                {isSaving ? "Finalizando..." : isFinished ? "Finalizado" : "Finalizar Comanda"}
                             </button>
                         </section>
 
@@ -225,7 +228,7 @@ function FinishTicket() {
                     </div>
                 </div>
             </main>
-            <AlertModal
+            <AlertModals
                 phrase={alertPhrase}
                 isOpen={alertModalIsOpen}
                 setIsOpen={setAlertModalIsOpen}

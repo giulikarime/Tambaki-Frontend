@@ -1,17 +1,47 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import LogoRestaurant from "../../components/LogoRestaurant/LogoRestaurant";
 import { login } from "../../services/auth";
 import { m, LazyMotion, domAnimation } from "framer-motion";
 import { Eye, EyeOff } from 'lucide-react';
 import "./CSS/login.css";
+import LoadingMessage from "../../components/LoadingMessage";
 
 function Login() { 
     const [form, setForm] = useState({ email: "", password: "" });
     const [error, setError] = useState(null);
     const [loading, setLoading] = useState(false);
-    const [type, setType] = useState('password');   
+    const [type, setType] = useState('password');
+    const [selectedAccess, setSelectedAccess] = useState('Acesso'); 
+    const accessGroupRef = useRef(null);
+    const accessButtonRef = useRef(null);
+    const registerButtonRef = useRef(null);
+    const [sliderStyle, setSliderStyle] = useState(null);
     const navigate = useNavigate();
+
+    useLayoutEffect(() => {
+        const group = accessGroupRef.current;
+        const activeButton = selectedAccess === 'Acesso'
+            ? accessButtonRef.current
+            : registerButtonRef.current;
+
+        if (!group || !activeButton) return undefined;
+
+        const updateSlider = () => {
+            setSliderStyle({
+                width: activeButton.offsetWidth,
+                transform: `translateX(${activeButton.offsetLeft}px)`,
+            });
+        };
+
+        updateSlider();
+        const resizeObserver = new ResizeObserver(updateSlider);
+        resizeObserver.observe(group);
+        resizeObserver.observe(accessButtonRef.current);
+        resizeObserver.observe(registerButtonRef.current);
+
+        return () => resizeObserver.disconnect();
+    }, [selectedAccess]);
 
     const handleChange = (e) => {
         setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -47,11 +77,31 @@ function Login() {
 
     return (
         <main className="login-page">
-            <section id="form-format">
+            <section className="form-format">
 
-                <div id='formulario'>
+                <div id='formulario' className={selectedAccess === 'Cadastrar Empresa' ? 'plans-open' : ''}>
                     <h1> Bem vindo(a) <br />de volta</h1>
-                    <form onSubmit={handleSubmit}>
+                    <div className="group-access-change" ref={accessGroupRef}>
+                        <div className="slider" style={sliderStyle || undefined} aria-hidden="true" />
+                        <button
+                            ref={accessButtonRef}
+                            type="button"
+                            className={`change-access ${selectedAccess === 'Acesso' ? 'active' : ''}`}
+                            onClick={() => setSelectedAccess('Acesso')}
+                        >
+                            Acesso
+                        </button>
+
+                        <button
+                            ref={registerButtonRef}
+                            type="button"
+                            className={`change-access ${selectedAccess === 'Cadastrar Empresa' ? 'active' : ''}`}
+                            onClick={() => setSelectedAccess('Cadastrar Empresa')}
+                        >
+                            Cadastrar Empresa
+                        </button>
+                    </div>
+                    {selectedAccess === 'Acesso' ? (<form onSubmit={handleSubmit}>
                         <input
                             type="email"
                             name="email"
@@ -83,16 +133,43 @@ function Login() {
                         <button
                             type="submit"
                             disabled={loading}
+                            className="access-account"
                         >
-                            {loading ? "Entrando..." : "Entrar"}
+                            {loading ? <LoadingMessage>Entrando...</LoadingMessage> : "Entrar"}
                         </button>
 
 
                         <button className="forgot-my-password" onClick={()=>redirect('/recovery')} >Esqueci minha senha</button>
-                    </form>
+                    </form>) : (
+                        <div className="plans-section">
+                            <h3 className="plans-description">Escolha abaixo o plano que mais combina com você!</h3>
+
+                            <div className="plans-grid">
+                                <article className="plan-card">
+                                    <h2>Mensal</h2>
+                                    <div className="plan-divider" />
+                                    <p className="plan-price"><span>R$</span> 280</p>
+                                    <p className="plan-frequency">POR MÊS</p>
+                                    <div className="plan-divider" />
+                                    <button type="button" className="plan-action" onClick={()=>redirect("/create-unit")}>ASSINAR</button>
+                                    <p className="plan-renewal">Este plano é renovado automaticamente a cada mês</p>
+                                </article>
+
+                                <article className="plan-card">
+                                    <h2>Anual</h2>
+                                    <div className="plan-divider" />
+                                    <p className="plan-price"><span>R$</span> 3000</p>
+                                    <p className="plan-frequency">POR ANO</p>
+                                    <div className="plan-divider" />
+                                    <button type="button" className="plan-action" onClick={()=>redirect("/create-unit")}>ASSINAR</button>
+                                    <p className="plan-renewal">Esse plano é renovado automaticamente a cada 12 meses</p>
+                                </article>
+                            </div>
+                        </div>
+                    )}
                 </div>
 
-                <div id="logo">
+                <div className="logo">
                     <LogoRestaurant />
                 </div>
 
@@ -101,7 +178,7 @@ function Login() {
 
 
 
-            <div id="waves" aria-hidden="true">
+            <div className="waves" aria-hidden="true">
                 <LazyMotion features={domAnimation} strict>
                     { }
                     <m.div

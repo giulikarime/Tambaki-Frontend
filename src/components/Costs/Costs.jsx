@@ -13,6 +13,7 @@ import {
     somarCustosVariaveis,
 } from '../../utils/costsUtils';
 import './costs.css';
+import LoadingMessage from '../LoadingMessage';
 
 const PIE_COLORS = BRAND_CHART_COLORS;
 
@@ -371,7 +372,7 @@ function Costs({ costs: externalCosts, loading: externalLoading = false }) {
     );
 
     if (isLoading && costsList.length === 0) {
-        return <div className="costs-status-message">Carregando custos fixos e variáveis...</div>;
+        return <div className="costs-status-message"><LoadingMessage>Carregando custos fixos e variáveis...</LoadingMessage></div>;
     }
 
     if (fetchError && costsList.length === 0) {
@@ -388,7 +389,7 @@ function Costs({ costs: externalCosts, loading: externalLoading = false }) {
                             ? 'Variação de Custos Variáveis'
                             : 'Variação de Custos Fixos'
                     }
-                    subtitle={`Unidade XYZ - ${currentYear}`}
+                    subtitle={`Unidade Sabor&Cia - ${currentYear}`}
                     costTypeFilter={barChartType}
                     onChangeFilter={setBarChartType}
                 />

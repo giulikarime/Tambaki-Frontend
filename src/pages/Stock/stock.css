@@ -5,12 +5,16 @@ main{
     
 }
 
+main:has(> #sidebar):has(#principal-menu-stock){
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+}
+
 #principal-menu-stock{
     width: 70%;
-    position: absolute;
-    top: 150px;
-    left: 50%;
-    transform: translateX(-50%);
+    position: relative;
+    margin: 100px auto 0;
     display: flex;
     flex-direction: column;
     gap: 40px;
@@ -56,7 +60,18 @@ main{
     font-weight: bolder;
     letter-spacing: 0.5px;
     flex-direction: center;
-    gap: 10px
+    gap: 10px;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+    cursor: pointer;
+}
+
+.btn-stock-base:hover{
+    background-color: #6ea0e0;
+    transform: translateY(-2px);
+}
+
+.btn-stock-base:active{
+    transform: translateY(0);
 }
 
 .plus{
@@ -85,15 +100,19 @@ main{
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
+    box-sizing: border-box;
 }
 
 #products-list{
+    width: 100%;
+    min-width: 0;
     max-height: 60vh;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 30px;
     overflow-y: auto;
-    padding: 5px;
+    padding: 5px 0;
+    box-sizing: border-box;
 }
 
 #products-list::-webkit-scrollbar{
@@ -113,6 +132,10 @@ main{
     font-size: 15px;
 }
 
+.btn-filters:hover{
+    background-color: #3553b5;
+}
+
 .btn-filters.clicked{
     background-color: #1b1343;
     color: white;
@@ -125,6 +148,7 @@ main{
 
 .card-products{
     width: 100%;
+    min-width: 0;
     height: auto;
     background-color: rgb(253, 249, 249);
     padding: 20px;
@@ -137,7 +161,16 @@ main{
     font-size: 16px;
     box-sizing: border-box;
     justify-content: flex-start;
-    white-space: nowrap;
+    white-space: normal;
+}
+
+.inside-container-card > div:first-child{
+    min-width: 0;
+}
+
+.inside-container-card > div:first-child > p{
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .card-products.empty{
@@ -631,6 +664,11 @@ li button{
         flex-shrink: 0;
     }
 
+    main:has(#principal-menu-stock) #top-container .groups-top-container:last-child .btn-stock-base:hover{
+        background-color: #6ea0e0;
+        transform: translateY(-2px);
+    }
+
     #filters-container{
         justify-content: flex-start;
         gap: 10px;
@@ -776,6 +814,11 @@ li button{
 
     main:has(#principal-menu-stock) #top-container .groups-top-container:last-child .btn-stock-base.funnel{
         font-size: 0;
+    }
+
+    main:has(#principal-menu-stock) #top-container .groups-top-container:last-child .btn-stock-base:hover{
+        background-color: #6ea0e0;
+        transform: translateY(-2px);
     }
 
     main:has(#principal-menu-stock) #top-container .groups-top-container:last-child .btn-stock-base.plus svg,

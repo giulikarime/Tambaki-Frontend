@@ -17,6 +17,61 @@ header {
     min-width: 0;
 }
 
+.header-search-results {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    max-height: min(60vh, 420px);
+    overflow-y: auto;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    color: #191444;
+}
+
+.header-search-results ul {
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+}
+
+.header-search-results li + li {
+    border-top: 1px solid #eee;
+}
+
+.header-search-results button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    width: 100%;
+    padding: 10px 12px;
+    text-align: left;
+}
+
+.header-search-results button:hover,
+.header-search-results button:focus-visible {
+    background: #f2f1f8;
+    outline: none;
+}
+
+.header-search-results small {
+    color: #666;
+}
+
+.header-search-message {
+    margin: 0;
+    padding: 14px;
+    color: #555;
+    font-size: 14px;
+}
+
+.header-search-error {
+    color: #b42318;
+}
+
 #group-one {
     display: flex;
     flex-direction: row;

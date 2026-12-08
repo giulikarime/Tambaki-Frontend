@@ -5,24 +5,32 @@ import Header from "../../components/HeaderAndSidebar/Header"
 import Sidebar from "../../components/HeaderAndSidebar/Sidebar";
 import { getTables, createTable, updateTable, deleteTable } from "../../services/tables";
 import { canEditResource } from "../../utils/access";
-import { getOrders } from "../../services/orders";
-import { getReservations } from "../../services/reserves";
+import { getOpenOrders } from "../../services/orders";
+import { getOpenReservations } from "../../services/reserves";
 import { useNavigate } from "react-router-dom";
 import Modal from 'react-modal'
 import { getLoggedUser } from "../../services/auth";
 import AlertModals from '../../components/SucessModals/AlertModals';
+import { getCached, hasCached } from "../../services/cache";
+import LoadingMessage from "../../components/LoadingMessage";
 
 function Home() {
     const canEditHome = canEditResource('home');
-    const [tablesList,setTablesList] = useState([]);
-    const [isLoadingTables, setIsLoadingTables] = useState(true);
-    const [orderList, setOrderList]  = useState([]);
-    const [bookTableList, setBookTableList]  = useState([]);
-    const [isLoadingOrders, setIsLoadingOrders] = useState(true);
+    const [tablesList,setTablesList] = useState(() => getCached('tables:list') ?? []);
+    const [isLoadingTables, setIsLoadingTables] = useState(() => !hasCached('tables:list'));
+    const [orderList, setOrderList] = useState(() => {
+        return getCached('orders:open') ?? [];
+    });
+    const [bookTableList, setBookTableList] = useState(() => getCached('reservations:open') ?? []);
+    const [isLoadingOrders, setIsLoadingOrders] = useState(() => (
+        !hasCached('orders:open') || !hasCached('reservations:open')
+    ));
     const [expanded, setExpand] = useState(false);
     const [hasInteracted, setHasInteracted] = useState(false);
-    const orderSize = String(orderList.length).padStart(2, "0");
-    const bookSize = String(bookTableList.length).padStart(2, "0");
+    const orderSize = String(orderList.length);
+    const bookSize = String(bookTableList.length);
+    const orderLabel = orderList.length === 1 ? "comanda aberta" : "comandas abertas";
+    const reservationLabel = bookTableList.length === 1 ? "reserva agendada" : "reservas agendadas";
     const navigate = useNavigate();
     const [editTableModalIsOpen, setEditTableModalIsOpen] = useState(false);
     const [createTableModalIsOpen, setCreateTableModalIsOpen] = useState(false);
@@ -38,6 +46,8 @@ function Home() {
     const isDragging = useRef(false);
     const startX = useRef(0);
     const scrollLeftStart = useRef(0);
+    const scrollTargetRef = useRef(0);
+    const scrollAnimatingRef = useRef(false);
 
     const user = getLoggedUser();
 
@@ -93,8 +103,49 @@ function Home() {
         el.scrollLeft = scrollLeftStart.current - walk;
     }
 
+    function handleWheel(e){
+        e.preventDefault();
+        const el = tablesListRef.current;
+        if (!el) return;
+
+        const maxScroll = el.scrollWidth - el.clientWidth;
+
+        // Acumula a posição alvo, mas clampa dentro dos limites reais de scroll
+        scrollTargetRef.current += e.deltaY * 2;
+        scrollTargetRef.current = Math.max(0, Math.min(maxScroll, scrollTargetRef.current));
+
+        if (!scrollAnimatingRef.current) {
+            scrollAnimatingRef.current = true;
+            requestAnimationFrame(animateWheelScroll);
+        }
+    }
+
+    function animateWheelScroll(){
+        const el = tablesListRef.current;
+        if (!el) {
+            scrollAnimatingRef.current = false;
+            return;
+        }
+
+        const current = el.scrollLeft;
+        const target = scrollTargetRef.current;
+        const diff = target - current;
+
+        // Se chegou (ou passou quase) do target, para a animação
+        if (Math.abs(diff) < 0.5) {
+            el.scrollLeft = target;
+            scrollAnimatingRef.current = false;
+            return;
+        }
+
+        // Move suavemente em direção ao target (lerp)
+        el.scrollLeft = current + diff * 0.25;
+
+        requestAnimationFrame(animateWheelScroll);
+    }
+
     async function refreshTables(){
-        setIsLoadingTables(true);
+        if (!hasCached('tables:list')) setIsLoadingTables(true);
         try{
             const tables = await getTables();
             setTablesList([...tables].sort((a, b) => Number(a.table_number) - Number(b.table_number)));
@@ -113,8 +164,8 @@ function Home() {
         async function loadOrders(){
             try{
                 const [orders, reserves] = await Promise.all([
-                    getOrders(),
-                    getReservations(),
+                    getOpenOrders(),
+                    getOpenReservations(),
                 ]);
                 setBookTableList(reserves);
                 setOrderList(orders);
@@ -237,14 +288,14 @@ function Home() {
                             <p>Selecione a mesa e os itens do cardápio para abrir uma comanda.</p>
                         </button>}
                         {canEditHome && <button onClick={()=>redirect('/open_all_tickets')} style={{ backgroundColor: '#f3b45c', color: 'black'}} className="principal-btn">
-                            <CalendarFold color="black" size={50} style={{backgroundColor:'#dda761', borderRadius:'16px', padding:'8px'}}></CalendarFold>
+                            <CalendarFold color="black" size={30} style={{backgroundColor:'#dda761', borderRadius:'16px', padding:'8px'}}></CalendarFold>
                             <h2>Comandas e Reservas Abertas</h2>
                             {isLoadingOrders ? (
-                                <p>Carregando comandas e reservas...</p>
+                                <p><LoadingMessage>Carregando comandas e reservas...</LoadingMessage></p>
                             ) : orderList.length === 0 && bookTableList.length === 0 ? (
                                 <p>Nenhuma comanda ou reserva aberta.</p>
                             ) : (
-                                <p>{orderSize} comandas abertas e {bookSize} reservas agendadas.</p>
+                                <p>{orderSize} {orderLabel} e {bookSize} {reservationLabel}.</p>
                             )}
                         </button>}
                         {canEditHome && <button onClick={()=>redirect('/book_table')} style={{ backgroundColor: '#7eb5f8', color: 'black' }} className="principal-btn">
@@ -254,14 +305,14 @@ function Home() {
                         </button>}
                         {!canEditHome && (
                             <div className="principal-btn" style={{ backgroundColor: '#f3b45c', color: 'black' }}>
-                                <CalendarFold color="black" size={50} style={{backgroundColor:'#dda761', borderRadius:'16px', padding:'8px'}}></CalendarFold>
+                                <CalendarFold color="black" size={30} style={{backgroundColor:'#dda761', borderRadius:'16px', padding:'8px'}}></CalendarFold>
                                 <h2>Comandas e Reservas Abertas</h2>
                                 {isLoadingOrders ? (
-                                    <p>Carregando comandas e reservas...</p>
+                                    <p><LoadingMessage>Carregando comandas e reservas...</LoadingMessage></p>
                                 ) : orderList.length === 0 && bookTableList.length === 0 ? (
                                     <p>Nenhuma comanda ou reserva aberta.</p>
                                 ) : (
-                                    <p>{orderSize} comandas abertas e {bookSize} reservas agendadas.</p>
+                                    <p>{orderSize} {orderLabel} e {bookSize} {reservationLabel}.</p>
                                 )}
                             </div>
                         )}
@@ -280,9 +331,10 @@ function Home() {
                             onMouseLeave={handleMouseLeaveOrUp}
                             onMouseUp={handleMouseLeaveOrUp}
                             onMouseMove={handleMouseMove}
+                            onWheel={handleWheel}
                         >
                             {isLoadingTables ? (
-                                <p>Carregando mesas...</p>
+                                <p><LoadingMessage>Carregando mesas...</LoadingMessage></p>
                             ) : tablesList.length === 0 ? (
                                 <div>
                                     <p>Nenhuma mesa foi criada.</p>

@@ -11,6 +11,7 @@ import {
     separarTicketMedioPorMeses,
 } from '../../utils/clientsCostsUtils';
 import './clients_costs.css';
+import LoadingMessage from '../LoadingMessage';
 
 const FULL_MONTH_NAMES = [
     'Janeiro',
@@ -61,7 +62,7 @@ function TicketEvolutionChart({ series, year }) {
             <div className="clients-chart-header">
                 <div>
                     <h3>Evolução do Ticket ao Longo dos Meses</h3>
-                    <p className="clients-subtitle">Unidade XYZ - {year}</p>
+                    <p className="clients-subtitle">Unidade Sabor&Cia - {year}</p>
                 </div>
                 {hoveredItem && (
                     <div className="clients-chart-tooltip">
@@ -372,7 +373,7 @@ function ClientsCosts({
     const activityByWeekday = useMemo(() => calcularDiasMaiorAtividade(orders), [orders]);
 
     if (isLoading && orders.length === 0) {
-        return <div className="clients-status-message">Carregando gastos dos clientes e pratos mais vendidos...</div>;
+        return <div className="clients-status-message"><LoadingMessage>Carregando gastos dos clientes e pratos mais vendidos...</LoadingMessage></div>;
     }
 
     return (

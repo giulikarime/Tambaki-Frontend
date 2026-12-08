@@ -17,6 +17,7 @@ import { getLoggedUser } from "../../services/auth";
 import MenuCard from "../../components/MenuCard/MenuCard";
 import { uploadFile } from "../../services/upload";
 import { canEditResource } from "../../utils/access";
+import LoadingMessage from "../../components/LoadingMessage";
 
 function ColorPicker({ name, defaultValue }) {
     return (
@@ -51,6 +52,75 @@ function Menu() {
     const [selectedMenu, setSelectedMenu] = useState(null);
     const user = getLoggedUser();
 
+    const filtersContainerRef = useRef(null);
+    const isDragging = useRef(false);
+    const startX = useRef(0);
+    const scrollLeftStart = useRef(0);
+    const scrollTargetRef = useRef(0);
+    const scrollAnimatingRef = useRef(false);
+
+    function handleFiltersMouseDown(e) {
+        const el = filtersContainerRef.current;
+        isDragging.current = true;
+        el.classList.add('grabbing');
+        startX.current = e.pageX - el.offsetLeft;
+        scrollLeftStart.current = el.scrollLeft;
+    }
+
+    function handleFiltersMouseLeaveOrUp() {
+        const el = filtersContainerRef.current;
+        isDragging.current = false;
+        el.classList.remove('grabbing');
+    }
+
+    function handleFiltersMouseMove(e) {
+        if (!isDragging.current) return;
+        e.preventDefault();
+        const el = filtersContainerRef.current;
+        const x = e.pageX - el.offsetLeft;
+        const walk = x - startX.current;
+        el.scrollLeft = scrollLeftStart.current - walk;
+    }
+
+    function animateFiltersWheelScroll() {
+        const el = filtersContainerRef.current;
+        if (!el) {
+            scrollAnimatingRef.current = false;
+            return;
+        }
+
+        const diff = scrollTargetRef.current - el.scrollLeft;
+        if (Math.abs(diff) < 0.5) {
+            el.scrollLeft = scrollTargetRef.current;
+            scrollAnimatingRef.current = false;
+            return;
+        }
+
+        el.scrollLeft += diff * 0.25;
+        requestAnimationFrame(animateFiltersWheelScroll);
+    }
+
+    useEffect(() => {
+        const el = filtersContainerRef.current;
+        if (!el) return;
+
+        function handleFiltersWheel(e) {
+            e.preventDefault();
+
+            const maxScroll = el.scrollWidth - el.clientWidth;
+            scrollTargetRef.current += e.deltaY * 2;
+            scrollTargetRef.current = Math.max(0, Math.min(maxScroll, scrollTargetRef.current));
+
+            if (!scrollAnimatingRef.current) {
+                scrollAnimatingRef.current = true;
+                requestAnimationFrame(animateFiltersWheelScroll);
+            }
+        }
+
+        el.addEventListener('wheel', handleFiltersWheel, { passive: false });
+        return () => el.removeEventListener('wheel', handleFiltersWheel);
+    }, []);
+
     const [menu, setMenu] = useState([]);
     const [isLoadingMenu, setIsLoadingMenu] = useState(true);
 
@@ -79,15 +149,18 @@ function Menu() {
 
     const [imageFilesToUpload, setImageFilesToUpload] = useState([]);
 
-    const filtersModal = ["Categorias", "Etiquetas"];
+    const filtersModal = ["Etiquetas", "Alergênicos"];
     const filtersData = {
-        "Categorias": menuEnums.category,
         "Etiquetas": tags,
+        "Alergênicos": itensEnums.allergens,
     };
     const [selectedModalFilters, setSelectedModalFilters] = useState({
-        "Categorias": null,
         "Etiquetas": null,
+        "Alergênicos": null,
     });
+
+    // ===================== Filtro horizontal por Categorias =====================
+    const [filterCategoryIsClicked, setFilterCategoryIsClicked] = useState(0);
     
     const [filterProductModalIsOpen, setFilterProductModalIsOpen] = useState(false);
     const [expanded, setExpand] = useState(false);
@@ -420,7 +493,7 @@ function Menu() {
                         if (uploadedUrl) finalImageUrls.push(uploadedUrl);
                     }
                 } else {
-                    const cleanUrl = item.replace('http://localhost:3000/', '');
+                    const cleanUrl = item.replace(`${import.meta.env.VITE_API_URL}/`, '');
                     finalImageUrls.push(cleanUrl);
                 }
             }
@@ -596,10 +669,12 @@ function Menu() {
 
     // Lógica para filtrar os pratos com tratamento universal para etiquetas
     const filteredMenu = menu.filter((item) => {
-        const selectedCategory = selectedModalFilters["Categorias"];
         const selectedTagFilter = selectedModalFilters["Etiquetas"];
 
-        const matchesCategory = !selectedCategory || item.category === selectedCategory;
+        // Filtro horizontal por categoria (índice 0 = "Todos")
+        const categoryButtons = ["Todos", ...(menuEnums.category ?? [])];
+        const selectedCategory = categoryButtons[filterCategoryIsClicked];
+        const matchesCategory = selectedCategory === "Todos" || item.category === selectedCategory;
         
         let matchesTag = true;
         if (selectedTagFilter !== null && selectedTagFilter !== undefined) {
@@ -628,7 +703,17 @@ function Menu() {
             }
         }
 
-        return matchesCategory && matchesTag;
+        const selectedAllergenFilter = selectedModalFilters["Alergênicos"];
+        let matchesAllergen = true;
+        if (selectedAllergenFilter) {
+            if (Array.isArray(item.allergens)) {
+                if (!item.allergens.includes(selectedAllergenFilter)) matchesAllergen = false;
+            } else if (item.allergens !== selectedAllergenFilter) {
+                matchesAllergen = false;
+            }
+        }
+
+        return matchesCategory && matchesTag && matchesAllergen;
     });
 
     return (
@@ -651,15 +736,27 @@ function Menu() {
                                     id='btn-funnel-base'
                                     className="btn-stock-base">Filtrar <Funnel size={20} /></button>
                             </div>
+
                         </div>
                         <p style={{ color: '#777171ff' }}>
                             {canEditMenu ? 'Visualize e edite seu cardápio.' : 'Visualize seu cardápio.'}
                         </p>
+                        {/* Filtros horizontais por Categoria */}
+                            <div ref={filtersContainerRef} className="filters-container" onMouseDown={handleFiltersMouseDown} onMouseMove={handleFiltersMouseMove} onMouseUp={handleFiltersMouseLeaveOrUp} onMouseLeave={handleFiltersMouseLeaveOrUp} style={{display:'flex',flexDirection:'row',gap:8,marginTop:12}}>
+                                {["Todos", ...(menuEnums.category ?? [])].map((name, index) => (
+                                    <button
+                                        key={index}
+                                        onClick={() => setFilterCategoryIsClicked(index)}
+                                        className={`btn-category-filter ${filterCategoryIsClicked === index ? 'clicked' : 'notClicked'}`}
+                                    >
+                                        {String(name).replaceAll('_', ' ')}
+                                    </button>
+                                ))}
+                            </div>
                     </div>
-                    {/* Correção do espaçamento excessivo alterando justifyContent para flex-start com gap controlado */}
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px', marginTop: '20px', justifyContent: 'flex-start' }}>
+                    <div className="menu-items-grid">
                         {isLoadingMenu ? (
-                            <p>Carregando itens do cardápio...</p>
+                            <p><LoadingMessage>Carregando itens do cardápio...</LoadingMessage></p>
                         ) : filteredMenu.length <= 0 ? (
                             <p>Nenhum prato encontrado com os filtros selecionados.</p>
                         ) : (
@@ -670,7 +767,7 @@ function Menu() {
                                     onClick={() => {
                                         setSelectedMenu(item);
                                         const formattedImages = (item.img || []).map(img => 
-                                            img.startsWith('http') || img.startsWith('blob') ? img : `http://localhost:3000/${img}`
+                                            img.startsWith('http') || img.startsWith('blob') ? img : `${import.meta.env.VITE_API_URL}/${img}`
                                         );
                                         setPreview(formattedImages);
                                         setIndexOfPreview(0);
@@ -858,7 +955,7 @@ function Menu() {
                                             {addTagsToListModal && (
                                                 <ul className="add-allergen-select">
                                                     {isLoadingTags ? (
-                                                        <li>Carregando etiquetas...</li>
+                                                        <li><LoadingMessage>Carregando etiquetas...</LoadingMessage></li>
                                                     ) : tags.length <= 0 ? (
                                                         <li>Ainda não existem etiquetas</li>
                                                     ) : 
@@ -906,7 +1003,7 @@ function Menu() {
                         emptyPreviewBeforeSaving();
                     }}
                     shouldCloseOnOverlayClick={true}
-                    contentLabel="Modal de Editar Prato"
+                    contentLabel="Modal de Adicionar Prato"
                     style={modalStyle}
                 >
                     {(() => {
@@ -963,7 +1060,7 @@ function Menu() {
                                                         src={
                                                             preview[indexOfPreview]?.startsWith('http') || preview[indexOfPreview]?.startsWith('blob') 
                                                                 ? preview[indexOfPreview] 
-                                                                : `http://localhost:3000/${preview[indexOfPreview]}`
+                                                                : `${import.meta.env.VITE_API_URL}/${preview[indexOfPreview]}`
                                                         } 
                                                         className="card-full-image" 
                                                         alt="Preview" 
@@ -1129,7 +1226,7 @@ function Menu() {
                                                             {addTagsToListModal && editMenuStatus && (
                                                                 <ul className="add-allergen-select">
                                                                     {isLoadingTags ? (
-                                                                        <p>Carregando etiquetas...</p>
+                                                                        <p><LoadingMessage>Carregando etiquetas...</LoadingMessage></p>
                                                                     ) : tags.length <= 0 ? (
                                                                         <li>Ainda não existem etiquetas</li>
                                                                     ) : 

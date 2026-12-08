@@ -24,6 +24,7 @@ import "./configuration.css";
 import { getLoggedUser } from "../../services/auth";
 import {Dot, LockIcon, User2Icon } from "lucide-react";
 import { getAuditLogs } from "../../services/audit";
+import LoadingMessage from "../../components/LoadingMessage";
 
 export default function Configuration() {
   const navigate = useNavigate();
@@ -54,6 +55,7 @@ export default function Configuration() {
     dateTime: false,
     reset: false,
     about: false,
+    auditLogs: false,
   });
 
   const [terminals, setTerminals] = useState([
@@ -196,50 +198,10 @@ export default function Configuration() {
                     </div>
                 </div>
                 <div id="gerenciamento">
-                    <LockIcon color={'rgb(77, 75, 75)'} size={25}></LockIcon>
+                    <LockIcon color={'rgb(77, 75, 75)'} size={36}></LockIcon>
                     <p>Seu perfil é gerenciado pela {user?.storeUnit?.company_name}. Alterações de cargo e permissões são autorizadas pelo responsável administrativo.</p>
                 </div>
             </div>
-
-            {user?.access_level === "Master" && (
-              <section className="audit-log-card" aria-labelledby="audit-log-title">
-                <div className="audit-log-header">
-                  <h2 id="audit-log-title">Logs do sistema</h2>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAuditLogsError("");
-                      setIsLoadingAuditLogs(true);
-                      getAuditLogs()
-                        .then(setAuditLogs)
-                        .catch((error) => setAuditLogsError(error.message))
-                        .finally(() => setIsLoadingAuditLogs(false));
-                    }}
-                    disabled={isLoadingAuditLogs}
-                  >
-                    Atualizar
-                  </button>
-                </div>
-                {auditLogsError && <p role="alert">{auditLogsError}</p>}
-                {isLoadingAuditLogs ? (
-                  <p>Carregando logs...</p>
-                ) : auditLogs.length === 0 ? (
-                  <p>Nenhuma ação registrada.</p>
-                ) : (
-                  <div className="audit-log-list">
-                    {auditLogs.map((log) => (
-                      <article className="audit-log-entry" key={log.id}>
-                        <strong>{log.actorName}</strong>
-                        <span>{log.description}</span>
-                        <time dateTime={log.createdAt}>
-                          {new Date(log.createdAt).toLocaleString("pt-BR")}
-                        </time>
-                      </article>
-                    ))}
-                  </div>
-                )}
-              </section>
-            )}
 
             <div className="config-main-card">
 
@@ -263,97 +225,7 @@ export default function Configuration() {
                 )}
               </div>
 
-              <p className="config-unit-subtitle">
-                Seu perfil é gerenciado pela unidade XYZ
-              </p>
-
               <div className="config-accordion-list">
-                {isSectionVisible("devices", ["dispositivos", "conectados", "terminais", "caixa", "tablet", "impressoras", "balcão", "garçom"]) && (
-                  <div className="config-accordion-item">
-                    <button
-                      type="button"
-                      className="config-accordion-header"
-                      onClick={() => toggleSection("devices")}
-                      aria-expanded={isSectionExpanded("devices", ["dispositivos", "conectados", "terminais", "caixa", "tablet", "impressoras"])}
-                    >
-                      <div className="config-header-title-group">
-                        <Monitor size={22} className="config-item-icon" />
-                        <span className="config-item-label">Dispositivos Conectados</span>
-                      </div>
-                      <div className="config-header-arrow">
-                        {isSectionExpanded("devices", ["dispositivos", "conectados", "terminais", "caixa", "tablet", "impressoras"]) ? (
-                          <ChevronDown size={20} />
-                        ) : (
-                          <ChevronRight size={20} />
-                        )}
-                      </div>
-                    </button>
-
-                    {isSectionExpanded("devices", ["dispositivos", "conectados", "terminais", "caixa", "tablet", "impressoras"]) && (
-                      <div className="config-accordion-body animate-fade-down">
-                        <div className="config-group-heading">TERMINAIS</div>
-                        <div className="config-device-list">
-                          {terminals.map((item) => (
-                            <div key={item.id} className="config-device-row">
-                              <div className="config-device-info">
-                                <div className="config-device-icon-box">
-                                  {item.type === "tablet" ? (
-                                    <Tablet size={20} color="#1e1944" />
-                                  ) : (
-                                    <Monitor size={20} color="#1e1944" />
-                                  )}
-                                </div>
-                                <div className="config-device-text">
-                                  <span className="config-device-name">{item.name}</span>
-                                  <span className="config-device-meta">{item.time}</span>
-                                </div>
-                              </div>
-                              <span className="config-badge config-badge-connected">
-                                {item.status}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-
-                        <div className="config-section-divider" />
-
-                        <div className="config-group-heading">IMPRESSORAS</div>
-                        <div className="config-device-list">
-                          {printers.map((item) => (
-                            <div key={item.id} className="config-device-row">
-                              <div className="config-device-info">
-                                <div className="config-device-icon-box">
-                                  <Printer size={20} color="#1e1944" />
-                                </div>
-                                <div className="config-device-text">
-                                  <span className="config-device-name">{item.name}</span>
-                                </div>
-                              </div>
-                              <span
-                                className={`config-badge ${item.status === "Offline"
-                                  ? "config-badge-offline"
-                                  : "config-badge-connected"
-                                  }`}
-                              >
-                                {item.status}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-
-                        <div className="config-add-device-wrap">
-                          <button
-                            type="button"
-                            className="config-primary-pill-btn"
-                            onClick={() => setIsAddDeviceModalOpen(true)}
-                          >
-                            Adicionar Dispositivo
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
 
                 {isSectionVisible("accessibility", ["acessibilidade", "texto", "tamanho", "contraste", "leitores de tela"]) && (
                   <div className="config-accordion-item">
@@ -667,6 +539,71 @@ export default function Configuration() {
                     )}
                   </div>
                 )}
+                {user?.access_level === "Master"
+                  && isSectionVisible("auditLogs", ["logs do sistema", "auditoria", "ações"])
+                  && (
+                    <div className="config-accordion-item">
+                      <button
+                        type="button"
+                        className="config-accordion-header"
+                        onClick={() => toggleSection("auditLogs")}
+                        aria-expanded={isSectionExpanded("auditLogs", ["logs do sistema", "auditoria", "ações"])}
+                      >
+                        <div className="config-header-title-group">
+                          <Clock size={22} className="config-item-icon" />
+                          <span className="config-item-label">Logs do sistema</span>
+                        </div>
+                        <div className="config-header-arrow">
+                          {isSectionExpanded("auditLogs", ["logs do sistema", "auditoria", "ações"]) ? (
+                            <ChevronDown size={20} />
+                          ) : (
+                            <ChevronRight size={20} />
+                          )}
+                        </div>
+                      </button>
+                      {isSectionExpanded("auditLogs", ["logs do sistema", "auditoria", "ações"]) && (
+                        <div className="config-accordion-body animate-fade-down">
+                          <section className="audit-log-card" aria-labelledby="audit-log-title">
+                            <div className="audit-log-header">
+                              <h2 id="audit-log-title">Logs do sistema</h2>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setAuditLogsError("");
+                                  setIsLoadingAuditLogs(true);
+                                  getAuditLogs()
+                                    .then(setAuditLogs)
+                                    .catch((error) => setAuditLogsError(error.message))
+                                    .finally(() => setIsLoadingAuditLogs(false));
+                                }}
+                                disabled={isLoadingAuditLogs}
+                              >
+                                Atualizar
+                              </button>
+                            </div>
+                            {auditLogsError && <p role="alert">{auditLogsError}</p>}
+                            {isLoadingAuditLogs ? (
+                              <p><LoadingMessage>Carregando logs...</LoadingMessage></p>
+                            ) : auditLogs.length === 0 ? (
+                              <p>Nenhuma ação registrada.</p>
+                            ) : (
+                              <div className="audit-log-list">
+                                {auditLogs.map((log) => (
+                                  <article className="audit-log-entry" key={log.id}>
+                                    <strong>{log.actorName}</strong>
+                                    <span>{log.description}</span>
+                                    <time dateTime={log.createdAt}>
+                                      {new Date(log.createdAt).toLocaleString("pt-BR")}
+                                    </time>
+                                  </article>
+                                ))}
+                              </div>
+                            )}
+                          </section>
+                        </div>
+                      )}
+                    </div>
+                  )}
               </div>
             </div>
         </div>

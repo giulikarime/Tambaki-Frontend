@@ -1,18 +1,50 @@
-import { Menu, Bell, User, Settings, LogOut, User2Icon, Search} from "lucide-react"
+import { Menu, Bell, User, LogOut, User2Icon, Search} from "lucide-react"
 import logo from '../../assets/Tambaki_Prototype.png'
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import './header.css'
 import Modal from 'react-modal'
 import React from 'react';
 import { useNavigate } from "react-router-dom"
 import {logout} from '../../services/auth'
 import { getNotifications } from "../../services/notifications"
-import { getAccessLevel } from "../../utils/access"
+import { getAccessLevel, canViewPath } from "../../utils/access"
+import { getMenu } from "../../services/menu"
+import { getProducts } from "../../services/products"
+import { getUsers } from "../../services/user"
+import { getSuppliers } from "../../services/suppliers"
+import { getOrders } from "../../services/orders"
+import { getTables } from "../../services/tables"
+import { getReservations } from "../../services/reserves"
+import { getCosts, getFinancialProducts } from "../../services/costs"
+import { getCached } from "../../services/cache"
+import LoadingMessage from "../LoadingMessage";
+
+function normalizeSearchText(value) {
+    return String(value ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLocaleLowerCase('pt-BR')
+}
+
+function createSearchResult(item, label, description, path) {
+    return {
+        id: `${path}-${item.id ?? label}`,
+        label,
+        description,
+        path,
+        searchText: normalizeSearchText(label),
+    };
+}
 
 function Header({ expanded, setExpand,setHasInteracted }){
 
     const [userName, setUserName] = useState("");
     const isMaster = getAccessLevel() === "Master";
+    const [searchQuery, setSearchQuery] = useState("");
+    const [searchResults, setSearchResults] = useState([]);
+    const [searchStatus, setSearchStatus] = useState("idle");
+    const [searchError, setSearchError] = useState("");
+    const searchDataRef = useRef(null);
     const [notificationModalIsOpen, setNotificationModalIsOpen] = React.useState(false);
     const [userModalIsOpen, setUserModalIsOpen] = React.useState(false);
     const [notifications,setNotifications] = useState([]);
@@ -25,6 +57,13 @@ function Header({ expanded, setExpand,setHasInteracted }){
      function redirect(url){
         navigate(url);
     }
+
+     function updateSearchQuery(value) {
+         setSearchQuery(value);
+         setSearchResults([]);
+         setSearchStatus(normalizeSearchText(value.trim()).length >= 1 ? "loading" : "idle");
+         setSearchError("");
+     }
 
     useEffect(() => {
         setExpand(preferences);
@@ -98,6 +137,154 @@ function Header({ expanded, setExpand,setHasInteracted }){
         }
     }, []);
 
+    useEffect(() => {
+        const query = normalizeSearchText(searchQuery.trim());
+        if (query.length < 1) return undefined;
+
+        let isCurrentSearch = true;
+        const sources = [
+            canViewPath('/menu') && {
+                cacheKey: 'menu:list',
+                load: getMenu,
+                map: (items) => items.map((item) => createSearchResult(
+                    item,
+                    item.name,
+                    item.description ?? item.category ?? 'Cardápio',
+                    '/menu',
+                )),
+            },
+            canViewPath('/stock') && {
+                cacheKey: 'products:list',
+                load: getProducts,
+                map: (items) => items.map((item) => createSearchResult(
+                    item,
+                    item.name,
+                    item.category ?? item.batch ?? 'Estoque',
+                    '/stock',
+                )),
+            },
+            canViewPath('/suppliers') && {
+                cacheKey: 'suppliers:list',
+                load: getSuppliers,
+                map: (items) => items.map((item) => createSearchResult(
+                    item,
+                    item.trade_name || item.company_name,
+                    item.company_name ?? item.email ?? 'Fornecedor',
+                    '/suppliers',
+                )),
+            },
+            canViewPath('/users') && {
+                cacheKey: 'users:list',
+                load: getUsers,
+                map: (items) => items.map((item) => createSearchResult(
+                    item,
+                    item.name,
+                    item.role ?? item.access_level ?? 'Usuário',
+                    '/users',
+                )),
+            },
+            canViewPath('/dashboard') && {
+                cacheKey: 'costs:list',
+                load: getCosts,
+                map: (items) => items.map((item) => createSearchResult(
+                    item,
+                    item.name,
+                    item.costCategory ?? item.costType ?? 'Custo',
+                    '/dashboard',
+                )),
+            },
+            canViewPath('/dashboard') && {
+                cacheKey: 'costs:financial-products',
+                load: getFinancialProducts,
+                map: (items) => items.map((item) => createSearchResult(
+                    item,
+                    item.name,
+                    item.category ?? 'Produto financeiro',
+                    '/dashboard',
+                )),
+            },
+            canViewPath('/home') && {
+                cacheKey: 'tables:list',
+                load: getTables,
+                map: (items) => items.map((item) => createSearchResult(
+                    item,
+                    `Mesa ${item.table_number}`,
+                    item.status ?? 'Mesa',
+                    '/home',
+                )),
+            },
+            canViewPath('/home') && {
+                cacheKey: 'orders:list',
+                load: getOrders,
+                map: (items) => items.map((item) => createSearchResult(
+                    item,
+                    item.nameClient || `Comanda ${item.id}`,
+                    `Comanda · ${item.status ?? ''}`,
+                    '/home',
+                )),
+            },
+            canViewPath('/home') && {
+                cacheKey: 'reservations:list',
+                load: getReservations,
+                map: (items) => items.map((item) => createSearchResult(
+                    item,
+                    item.client_name || item.name || `Reserva ${item.id}`,
+                    `Reserva · ${item.status ?? ''}`,
+                    '/home',
+                )),
+            },
+        ].filter(Boolean);
+
+        const filterDatasets = (datasets) => {
+            const seenResults = new Set();
+            return datasets.flatMap(({ source, items }) => (
+                Array.isArray(items) ? source.map(items) : []
+            )).filter((result) => {
+                if (!result.searchText.includes(query)) return false;
+
+                const resultKey = `${result.path}-${result.searchText}`;
+                if (seenResults.has(resultKey)) return false;
+                seenResults.add(resultKey);
+                return true;
+            }).sort((first, second) => first.searchText.indexOf(query) - second.searchText.indexOf(query));
+        };
+
+        const cachedDatasets = sources.map((source) => ({
+            source,
+            items: getCached(source.cacheKey),
+        })).filter(({ items }) => Array.isArray(items));
+        if (cachedDatasets.length > 0) setSearchResults(filterDatasets(cachedDatasets));
+
+        if (!searchDataRef.current) {
+            searchDataRef.current = Promise.all(sources.map(async (source) => ({
+                source,
+                items: await source.load(),
+            })));
+        }
+
+        const dataPromise = searchDataRef.current;
+        async function search() {
+            try {
+                const datasets = await dataPromise;
+                if (!isCurrentSearch) return;
+
+                setSearchResults(filterDatasets(datasets));
+                setSearchStatus("ready");
+            } catch (error) {
+                if (searchDataRef.current === dataPromise) searchDataRef.current = null;
+                if (!isCurrentSearch) return;
+                console.error("Erro ao pesquisar dados disponíveis.", error);
+                setSearchError("Não foi possível carregar os resultados. Tente novamente.");
+                setSearchStatus("error");
+            }
+        }
+        search();
+
+        return () => {
+            isCurrentSearch = false;
+        };
+    }, [searchQuery]);
+
 
     function closeModalNotification() {
         setNotificationModalIsOpen(false);
@@ -149,6 +336,20 @@ function Header({ expanded, setExpand,setHasInteracted }){
                 <input 
                     type="search" 
                     placeholder="Buscar por pratos, bebidas, usuários..." 
+                    value={searchQuery}
+                    onChange={(event) => updateSearchQuery(event.target.value)}
+                    onKeyDown={(event) => {
+                        if (event.key === "Escape") updateSearchQuery("");
+                        if (event.key === "Enter" && searchResults[0]) {
+                            redirect(searchResults[0].path);
+                            updateSearchQuery("");
+                        }
+                    }}
+                    role="combobox"
+                    aria-label="Pesquisar dados disponíveis"
+                    aria-autocomplete="list"
+                    aria-expanded={searchQuery.trim().length >= 1}
+                    aria-controls="header-search-results"
                     style={{ 
                     backgroundColor: "#ffffffa9", 
                     fontSize: "16px", 
@@ -158,6 +359,33 @@ function Header({ expanded, setExpand,setHasInteracted }){
                     width: "100%" ,
                     }} 
                 />
+                {searchQuery.trim().length >= 1 && (
+                    <div className="header-search-results" id="header-search-results">
+                        {searchStatus === "loading" && <p className="header-search-message"><LoadingMessage>Pesquisando...</LoadingMessage></p>}
+                        {searchStatus === "error" && <p className="header-search-message header-search-error">{searchError}</p>}
+                        {searchStatus === "ready" && searchResults.length === 0 && (
+                            <p className="header-search-message">Nenhum resultado encontrado.</p>
+                        )}
+                        {searchResults.length > 0 && (
+                            <ul>
+                                {searchResults.map((result, index) => (
+                                    <li key={`${result.id}-${index}`}>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                redirect(result.path);
+                                                updateSearchQuery("");
+                                            }}
+                                        >
+                                            <span>{result.label}</span>
+                                            <small>{result.description}</small>
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
+                )}
             </div>
             <div id="group-two">
                 {isMaster && <button onClick={()=>setNotificationModalIsOpen(true)}><Bell className='icon-header' color="#fff"></Bell></button>}
@@ -190,7 +418,6 @@ function Header({ expanded, setExpand,setHasInteracted }){
                                     <span className="notif-dot" style={{ backgroundColor: n.color }}></span>
                                     <div className="notif-content">
                                         <p className="notif-header"> <spam style={{fontSize: 30,color:notifyColor}}>•</spam> {n.message}</p>
-                                        {console.log(notifyColor)}
                                     </div>
                                 </li>
                             )
