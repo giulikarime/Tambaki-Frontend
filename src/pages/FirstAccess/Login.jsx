@@ -77,7 +77,7 @@ function Login() {
 
     return (
         <main className="login-page">
-            <section id="form-format">
+            <section className="form-format">
 
                 <div id='formulario' className={selectedAccess === 'Cadastrar Empresa' ? 'plans-open' : ''}>
                     <h1> Bem vindo(a) <br />de volta</h1>
@@ -142,7 +142,7 @@ function Login() {
                         <button className="forgot-my-password" onClick={()=>redirect('/recovery')} >Esqueci minha senha</button>
                     </form>) : (
                         <div className="plans-section">
-                            <p className="plans-description">Escolha abaixo o plano que mais combina com você</p>
+                            <h3 className="plans-description">Escolha abaixo o plano que mais combina com você!</h3>
 
                             <div className="plans-grid">
                                 <article className="plan-card">
@@ -151,7 +151,7 @@ function Login() {
                                     <p className="plan-price"><span>R$</span> 280</p>
                                     <p className="plan-frequency">POR MÊS</p>
                                     <div className="plan-divider" />
-                                    <button type="button" className="plan-action">ASSINAR</button>
+                                    <button type="button" className="plan-action" onClick={()=>redirect("/create-unit")}>ASSINAR</button>
                                     <p className="plan-renewal">Este plano é renovado automaticamente a cada mês</p>
                                 </article>
 
@@ -161,7 +161,7 @@ function Login() {
                                     <p className="plan-price"><span>R$</span> 3000</p>
                                     <p className="plan-frequency">POR ANO</p>
                                     <div className="plan-divider" />
-                                    <button type="button" className="plan-action">ASSINAR</button>
+                                    <button type="button" className="plan-action" onClick={()=>redirect("/create-unit")}>ASSINAR</button>
                                     <p className="plan-renewal">Esse plano é renovado automaticamente a cada 12 meses</p>
                                 </article>
                             </div>
@@ -169,7 +169,7 @@ function Login() {
                     )}
                 </div>
 
-                <div id="logo">
+                <div className="logo">
                     <LogoRestaurant />
                 </div>
 
@@ -178,7 +178,7 @@ function Login() {
 
 
 
-            <div id="waves" aria-hidden="true">
+            <div className="waves" aria-hidden="true">
                 <LazyMotion features={domAnimation} strict>
                     { }
                     <m.div

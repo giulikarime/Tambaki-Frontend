@@ -3,7 +3,7 @@ main {
   height: 93vh;
 }
 
-#form-format {
+.form-format {
   z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 640px) 220px;
@@ -66,7 +66,7 @@ main {
 #formulario .plans-description {
   margin: 0 0 18px;
   color: #FAF4E8;
-  font-size: 0.9rem;
+  font-size: 17px;
   text-align: center;
 }
 
@@ -240,17 +240,17 @@ form p {
   text-align: center;
 }
 
-#logo {
+.logo {
   justify-self: center;
   transform: translateY(-20px);
   z-index: 3;
 }
 
-#logo #group-texts h2 {
+.logo #group-texts h2 {
   white-space: nowrap;
 }
 
-#waves {
+.waves{
   position: absolute;
   top: 0;
   left: 0;
@@ -331,7 +331,7 @@ form p {
 }
 
 @media (max-width: 900px) {
-  .login-page #form-format {
+  .login-page .form-format {
     grid-template-columns: minmax(0, 1fr) 200px;
     column-gap: clamp(24px, 4vw, 36px);
     padding: 8% 24px 0;
@@ -349,7 +349,7 @@ form p {
     overflow: hidden;
   }
 
-  .login-page #form-format {
+  .login-page .form-format {
     display: flex;
     flex-direction: column-reverse;
     gap: 18px;
@@ -357,7 +357,7 @@ form p {
     padding: 8vh 20px 32px;
   }
 
-  .login-page #logo {
+  .login-page .logo {
     position: static;
     transform: none;
   }
@@ -399,25 +399,25 @@ form p {
     width: min(100%, 340px);
   }
 
-  .login-page #logo #group-logo img {
+  .login-page .logo #group-logo img {
     width: 180px;
     height: 180px;
     margin-bottom: 4px;
   }
 
-  .login-page #logo #group-texts {
+  .login-page .logo #group-texts {
     align-items: center;
   }
 
-  .login-page #logo #group-texts h2 {
+  .login-page .logo #group-texts h2 {
     font-size: 25px;
   }
 
-  .login-page #logo #group-texts p {
+  .login-page .logo #group-texts p {
     font-size: 15px;
   }
 
-  .login-page #waves {
+  .login-page .waves{
     position: absolute;
   }
 
