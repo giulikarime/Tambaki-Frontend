@@ -17,6 +17,34 @@
     display: flex;
     flex-direction: row;
     justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.suppliers-title-group{
+    display: flex;
+    flex-direction: row;
+    gap: 15px;
+    align-items: center;
+}
+
+.suppliers-actions-group{
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 15px;
+}
+
+.suppliers-actions-group button{
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.suppliers-subtitle{
+    color: #777171ff;
+    margin: 0;
 }
 
 .li-style-model{
@@ -116,7 +144,6 @@ li button{
     color: white;
 }
 
-
 .see-more-sup{
     background-color: #3a74fa;
     width: 100%;
@@ -197,12 +224,6 @@ li button{
         gap: 16px;
     }
 
-    main:has(> #sidebar):has(.container-suppliers) .top-container-users > div:last-child{
-        flex: 1 1 100%;
-        flex-wrap: wrap;
-        gap: 12px;
-    }
-
     .container-suppliers{
         overflow-x: auto;
         justify-content: flex-start;
@@ -247,40 +268,261 @@ li button{
 
     main:has(> #sidebar):has(.container-suppliers){
         min-height: 93vh;
+        background-color: #fff8e9;
     }
 
     main:has(> #sidebar):has(.container-suppliers) .principal-menu-users{
-        padding: 32px 16px 40px;
-        gap: 24px;
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+        padding: 28px 20px 88px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 20px;
     }
 
+    /* Bloco do topo: Linha 1 com Título à esquerda e Botões de ícone à direita | Linha 2 com Subtítulo */
     main:has(> #sidebar):has(.container-suppliers) .top-container-users{
-        align-items: flex-start;
+        position: static !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
     }
 
-    main:has(> #sidebar):has(.container-suppliers) .top-container-users > div:first-child > div:first-child{
-        flex-wrap: nowrap;
+    main:has(> #sidebar):has(.container-suppliers) .suppliers-header-row{
+        position: static !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        flex-wrap: nowrap !important;
         gap: 10px !important;
-        white-space: nowrap;
+        width: 100% !important;
     }
 
-    main:has(> #sidebar):has(.container-suppliers) .top-container-users > div:first-child > div:first-child h1{
-        flex-shrink: 0;
-        font-size: clamp(18px, 5vw, 24px);
-        white-space: nowrap;
+    main:has(> #sidebar):has(.container-suppliers) .suppliers-title-group{
+        position: static !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 10px !important;
+        flex: 0 1 auto !important;
+        min-width: 0 !important;
     }
 
-    main:has(> #sidebar):has(.container-suppliers) .top-container-users > div:last-child{
-        flex: 1 1 100%;
+    main:has(> #sidebar):has(.container-suppliers) .suppliers-title-group .btn-back-base{
+        position: static !important;
+        flex-shrink: 0 !important;
+        margin: 0 !important;
     }
 
-    main:has(> #sidebar):has(.container-suppliers) .top-container-users > div:last-child > div{
-        flex: 1 1 220px;
-        min-width: 0;
+    main:has(> #sidebar):has(.container-suppliers) .suppliers-title-group h1{
+        position: static !important;
+        font-size: 20px !important;
+        line-height: 1.2 !important;
+        color: #1e1245 !important;
+        margin: 0 !important;
+        white-space: nowrap !important;
+    }
+
+    main:has(> #sidebar):has(.container-suppliers) .suppliers-subtitle{
+        position: static !important;
+        display: block !important;
+        width: 100% !important;
+        font-size: 12px !important;
+        line-height: 1.3 !important;
+        color: #333333 !important;
+        margin: 0 !important;
+        text-align: left !important;
+    }
+
+    /* Grupo dos botões empurrado totalmente para a direita */
+    main:has(> #sidebar):has(.container-suppliers) .suppliers-actions-group{
+        position: relative !important;
+        z-index: 15 !important;
+        transform: none !important;
+        margin-left: auto !important;
+        margin-right: 0 !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 10px !important;
+        flex-shrink: 0 !important;
+        width: auto !important;
+    }
+
+    main:has(> #sidebar):has(.container-suppliers) .suppliers-actions-group .btn-label-desktop{
+        display: none !important;
+    }
+
+    main:has(> #sidebar):has(.container-suppliers) .suppliers-actions-group .btn-plus-item,
+    main:has(> #sidebar):has(.container-suppliers) .suppliers-actions-group .btn-funnel-base{
+        position: static !important;
+        inset: auto !important;
+        transform: none !important;
+        margin: 0 !important;
+        width: 38px !important;
+        height: 38px !important;
+        min-width: 38px !important;
+        max-width: 38px !important;
+        padding: 0 !important;
+        border-radius: 11px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 0 !important;
+        flex-shrink: 0 !important;
+        pointer-events: auto !important;
+    }
+
+    main:has(> #sidebar):has(.container-suppliers) .suppliers-actions-group .btn-plus-item.sup{
+        background-color: #d0e1fd !important;
+        color: #1e1245 !important;
+    }
+
+    main:has(> #sidebar):has(.container-suppliers) .suppliers-actions-group .btn-plus-item.blue-filter{
+        background-color: #7ea6f8 !important;
+        color: #1e1245 !important;
+    }
+
+    main:has(> #sidebar):has(.container-suppliers) .suppliers-actions-group .btn-plus-item svg{
+        position: static !important;
+        width: 20px !important;
+        height: 20px !important;
+        margin: 0 !important;
+        flex-shrink: 0 !important;
+    }
+
+    /* Container dos cards */
+    .container-suppliers{
+        background-color: transparent;
+        box-shadow: none;
+        border-radius: 0;
+        overflow: visible;
+        width: 100%;
+        display: block;
     }
 
     .container-suppliers table{
-        min-width: 700px;
+        display: block;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .container-suppliers thead{
+        display: none;
+    }
+
+    .container-suppliers tbody{
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        width: 100%;
+    }
+
+    /* Cada linha <tr> vira um card com coluna azul à esquerda e dados à direita */
+    .container-suppliers tbody tr{
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        background-color: #ffffff;
+        border: 1px solid #c9c9c9;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .container-suppliers tbody tr td{
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        min-height: 36px;
+        padding: 8px 12px 8px 112px;
+        text-align: left;
+        font-size: 13px;
+        font-weight: 700;
+        color: #111111;
+        border: none;
+        position: relative;
+        word-break: break-word;
+    }
+
+    /* Faixa azul contínua à esquerda de cada linha com os rótulos */
+    .container-suppliers tbody tr td::before{
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 96px;
+        background-color: #4f79e8;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        padding-left: 12px;
+        box-sizing: border-box;
+    }
+
+    .container-suppliers tbody tr td:nth-child(1)::before{ content: "Empresa:"; }
+    .container-suppliers tbody tr td:nth-child(2)::before{ content: "Categoria:"; }
+    .container-suppliers tbody tr td:nth-child(3)::before{ content: "Prazo:"; }
+    .container-suppliers tbody tr td:nth-child(4)::before{ content: "Telefone:"; }
+    .container-suppliers tbody tr td:nth-child(5)::before{ content: "Email:"; }
+
+    .container-suppliers tbody tr td:nth-child(2),
+    .container-suppliers tbody tr td:nth-child(4){
+        background-color: #f3f3f3;
+    }
+
+    .container-suppliers tbody tr td:nth-child(1){
+        padding-right: 108px;
+    }
+
+    .container-suppliers tbody tr td:last-child{
+        position: absolute;
+        top: 6px;
+        right: 10px;
+        padding: 0;
+        min-height: 0;
+        width: auto;
+        background: transparent;
+    }
+
+    .container-suppliers tbody tr td:last-child::before{
+        display: none;
+    }
+
+    .see-more-sup{
+        width: auto;
+        min-width: 88px;
+        padding: 5px 14px;
+        font-size: 12px;
+        font-weight: 700;
+        border-radius: 20px;
+        background-color: #4f79e8;
+        color: #ffffff;
+        border: none;
+    }
+
+    /* Aumenta a largura dos modais de Adicionar/Editar Fornecedor no mobile */
+    body:has(.container-suppliers) .ReactModal__Content{
+        width: 92vw !important;
+        max-width: 92vw !important;
+        padding: 20px 16px !important;
+        box-sizing: border-box !important;
+    }
+
+    body:has(.container-suppliers) .ReactModal__Content .group-one-top-container h2{
+        font-size: 20px !important;
     }
 
     body:has(.container-suppliers) .container-form{
@@ -289,14 +531,6 @@ li button{
 }
 
 @media (max-width: 480px){
-    main:has(> #sidebar):has(.container-suppliers) .top-container-users > div:last-child{
-        align-items: center;
-    }
-
-    main:has(> #sidebar):has(.container-suppliers) .top-container-users > div:last-child > div{
-        flex-basis: 100%;
-    }
-
     body:has(.container-suppliers) .container-form{
         grid-template-columns: minmax(0, 1fr);
     }
