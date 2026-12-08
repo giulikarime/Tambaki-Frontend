@@ -80,7 +80,7 @@ function Login() {
     }
 
     return (
-        <main className="login-page">
+        <main className="login-page login-screen">
             <section className="form-format">
 
                 <div id='formulario' className={selectedAccess === 'Cadastrar Empresa' ? 'plans-open' : ''}>
@@ -102,7 +102,8 @@ function Login() {
                             className={`change-access ${selectedAccess === 'Cadastrar Empresa' ? 'active' : ''}`}
                             onClick={() => setSelectedAccess('Cadastrar Empresa')}
                         >
-                            Cadastrar Empresa
+                            <span className="desktop-label">Cadastrar Empresa</span>
+                            <span className="mobile-label">Cadastro</span>
                         </button>
                     </div>
                     {selectedAccess === 'Acesso' ? (<form onSubmit={handleSubmit}>
@@ -145,7 +146,7 @@ function Login() {
                         </button>
 
 
-                        <button className="forgot-my-password" onClick={()=>redirect('/recovery')} >Esqueci minha senha</button>
+                        <button type="button" className="forgot-my-password" onClick={()=>redirect('/recovery')} >Esqueci minha senha</button>
                     </form>) : (
                         <div className="plans-section">
                             <h3 className="plans-description">Escolha abaixo o plano que mais combina com você!</h3>

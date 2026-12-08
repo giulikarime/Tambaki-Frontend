@@ -237,4 +237,68 @@
   .recovery-page #waves .wave-bottom-fill {
     height: calc(32% + 24px);
   }
+
+  .recovery-page {
+    background-color: #fff8e9;
+  }
+
+  .recovery-page #form-format-reco {
+    align-items: center;
+    gap: 64px;
+    padding: 11vh 20px 32px;
+  }
+
+  .recovery-page #logo-reco {
+    align-self: center;
+    width: 100%;
+  }
+
+  .recovery-page #logo-reco #group-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .recovery-page #logo-reco #group-logo img {
+    width: 112px;
+    height: 112px;
+    margin-bottom: 4px;
+  }
+
+  .recovery-page #logo-reco #group-texts {
+    align-items: center;
+    text-align: center;
+  }
+
+  .recovery-page #logo-reco #group-texts h2 {
+    font-size: 21px;
+  }
+
+  .recovery-page #logo-reco #group-texts p {
+    color: #f5ae47;
+    font-size: 13px;
+  }
+
+  .recovery-page #top-container-reco {
+    gap: 18px;
+  }
+
+  .recovery-page #formulario-reco h1 {
+    color: #fcf5bb;
+    font-size: clamp(24px, 6vw, 29px);
+    line-height: 1.15;
+  }
+
+  .recovery-page #formulario-reco form {
+    width: min(100%, 260px);
+    gap: 12px;
+  }
+
+  .recovery-page #waves .wave-track {
+    bottom: 33%;
+  }
+
+  .recovery-page #waves .wave-bottom-fill {
+    height: calc(33% + 24px);
+  }
 }

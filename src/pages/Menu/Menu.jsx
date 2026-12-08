@@ -719,7 +719,7 @@ function Menu() {
     return (
         <>
             <Header expanded={expanded} setExpand={setExpand} setHasInteracted={setHasInteracted} />
-            <main>
+            <main className="menu-page">
                 <Sidebar expanded={expanded} hasInteracted={hasInteracted} />
                 <div className="principal-menu-users">
                     <div className="top-container-users">

@@ -242,6 +242,10 @@ main {
   font-weight: 600;
 }
 
+.mobile-label {
+  display: none;
+}
+
 #formulario a {
   color: #FAF4E8;
   text-decoration: underline;
@@ -453,5 +457,86 @@ form p {
 
   .login-page .wave-bottom-fill {
     height: calc(32% + 24px);
+  }
+
+  .login-screen {
+    background-color: #fff8e9;
+  }
+
+  .login-screen .form-format {
+    align-items: center;
+    gap: 64px;
+    padding: 11vh 20px 32px;
+  }
+
+  .login-screen .logo {
+    align-self: center;
+    width: 100%;
+  }
+
+  .login-screen .logo #group-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .login-screen .logo #group-logo img {
+    width: 112px;
+    height: 112px;
+    margin-bottom: 4px;
+  }
+
+  .login-screen .logo #group-texts {
+    align-items: center;
+    text-align: center;
+  }
+
+  .login-screen .logo #group-texts h2 {
+    font-size: 21px;
+  }
+
+  .login-screen .logo #group-texts p {
+    font-size: 13px;
+    color: #f5ae47;
+  }
+
+  .login-screen #formulario h1 {
+    color: #fcf5bb;
+    font-size: clamp(24px, 6vw, 29px);
+    line-height: 1.15;
+  }
+
+  .login-screen #formulario form {
+    width: min(100%, 260px);
+    gap: 12px;
+  }
+
+  .login-screen .group-access-change {
+    padding: 3px;
+  }
+
+  .login-screen .change-access {
+    padding: 6px 16px;
+    font-size: 14px;
+  }
+
+  .login-screen .desktop-label {
+    display: none;
+  }
+
+  .login-screen .mobile-label {
+    display: inline;
+  }
+
+  .login-screen .toggle-icon {
+    display: none;
+  }
+
+  .login-screen .wave-track {
+    bottom: 33%;
+  }
+
+  .login-screen .wave-bottom-fill {
+    height: calc(33% + 24px);
   }
 }
