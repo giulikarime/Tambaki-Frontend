@@ -46,6 +46,8 @@ function Home() {
     const isDragging = useRef(false);
     const startX = useRef(0);
     const scrollLeftStart = useRef(0);
+    const scrollTargetRef = useRef(0);
+    const scrollAnimatingRef = useRef(false);
 
     const user = getLoggedUser();
 
@@ -99,6 +101,47 @@ function Home() {
         const x = e.pageX - el.offsetLeft;
         const walk = x - startX.current;
         el.scrollLeft = scrollLeftStart.current - walk;
+    }
+
+    function handleWheel(e){
+        e.preventDefault();
+        const el = tablesListRef.current;
+        if (!el) return;
+
+        const maxScroll = el.scrollWidth - el.clientWidth;
+
+        // Acumula a posição alvo, mas clampa dentro dos limites reais de scroll
+        scrollTargetRef.current += e.deltaY * 2;
+        scrollTargetRef.current = Math.max(0, Math.min(maxScroll, scrollTargetRef.current));
+
+        if (!scrollAnimatingRef.current) {
+            scrollAnimatingRef.current = true;
+            requestAnimationFrame(animateWheelScroll);
+        }
+    }
+
+    function animateWheelScroll(){
+        const el = tablesListRef.current;
+        if (!el) {
+            scrollAnimatingRef.current = false;
+            return;
+        }
+
+        const current = el.scrollLeft;
+        const target = scrollTargetRef.current;
+        const diff = target - current;
+
+        // Se chegou (ou passou quase) do target, para a animação
+        if (Math.abs(diff) < 0.5) {
+            el.scrollLeft = target;
+            scrollAnimatingRef.current = false;
+            return;
+        }
+
+        // Move suavemente em direção ao target (lerp)
+        el.scrollLeft = current + diff * 0.25;
+
+        requestAnimationFrame(animateWheelScroll);
     }
 
     async function refreshTables(){
@@ -288,6 +331,7 @@ function Home() {
                             onMouseLeave={handleMouseLeaveOrUp}
                             onMouseUp={handleMouseLeaveOrUp}
                             onMouseMove={handleMouseMove}
+                            onWheel={handleWheel}
                         >
                             {isLoadingTables ? (
                                 <p><LoadingMessage>Carregando mesas...</LoadingMessage></p>
