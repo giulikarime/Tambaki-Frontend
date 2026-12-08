@@ -48,7 +48,6 @@ function hasCachedOrderTicketData() {
 }
 
 function OpenTicket() {
-
     const [expanded, setExpand] = useState(false);
     const [hasInteracted, setHasInteracted] = useState(false);
 
@@ -104,7 +103,7 @@ function OpenTicket() {
 
     useEffect(() => {
         loadData();
-    }, [])
+    }, []);
 
     useEffect(() => {
         const timer = setInterval(() => setCurrentTime(new Date()), 30_000);
@@ -153,8 +152,6 @@ function OpenTicket() {
         el.scrollLeft = scrollLeftStart.current - walk;
     }
 
-    
-
     function handleStartOrder() {
         if (selectedTable === null) {
             showAlert("Selecione uma mesa primeiro!", "error");
@@ -196,14 +193,21 @@ function OpenTicket() {
 
     return (
         <>
-            <Header expanded={expanded} setExpand={setExpand} setHasInteracted={setHasInteracted} ></Header>
+            <Header expanded={expanded} setExpand={setExpand} setHasInteracted={setHasInteracted} />
             <main id="order-ticket-page">
-                <Sidebar expanded={expanded} hasInteracted={hasInteracted} ></Sidebar>
+                <Sidebar expanded={expanded} hasInteracted={hasInteracted} />
                 <div id="principal-menu-order">
                     <div id='container'>
                         <div id="top-container">
                             <div className="groups-top-container">
-                                <button onClick={() => navigate(-1)} className="btn-back-base"><ChevronLeft></ChevronLeft></button>
+                                {/* Alterado de navigate(-1) para navigate('/') para ir direto para a Home */}
+                                <button
+                                    type="button"
+                                    onClick={() => navigate('/home')}
+                                    className="btn-back-base"
+                                >
+                                    <ChevronLeft />
+                                </button>
                                 <h1>Abrir Comanda</h1>
                             </div>
                         </div>
@@ -242,6 +246,7 @@ function OpenTicket() {
 
                                     return (
                                         <button
+                                            type="button"
                                             disabled={isRefreshingData}
                                             onClick={() => {
                                                 if (!isTableAvailable(table, new Date())) {
@@ -257,22 +262,25 @@ function OpenTicket() {
                                             <p><b>{String(table.table_number).padStart(2, "0")}</b></p>
                                             <p>Livre</p>
                                         </button>
-                                    )
+                                    );
                                 })
                             ) : (
                                 <p>Nenhuma mesa livre no momento.</p>
                             )}
                         </div>
-
                     </div>
                     <div className="actions-buttons" style={{ display: 'flex', gap: '16px' }}>
-                        <button type="button"
-                            onClick={handleStartOrder} id='btn-select-table' disabled={isRefreshingData}>
+                        <button
+                            type="button"
+                            onClick={handleStartOrder}
+                            id='btn-select-table'
+                            disabled={isRefreshingData}
+                        >
                             Iniciar comanda
                         </button>
                     </div>
                 </div>
-            </main >
+            </main>
             <AlertModals
                 phrase={alertPhrase}
                 isOpen={alertModalIsOpen}
@@ -283,4 +291,4 @@ function OpenTicket() {
     );
 }
 
-export default OpenTicket
+export default OpenTicket;
