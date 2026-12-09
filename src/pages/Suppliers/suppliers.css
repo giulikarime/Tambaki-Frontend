@@ -215,37 +215,6 @@ body:has(.container-suppliers) main > div:last-child:not(.principal-menu-users):
 }
 
 @media (max-width: 768px){
-    body:has(.container-suppliers) header{
-        display: flex;
-        width: 100%;
-        height: auto;
-        min-height: 64px;
-        flex-wrap: wrap;
-        gap: 12px;
-        padding: 12px 16px;
-    }
-
-    body:has(.container-suppliers) #group-one{
-        flex: 1;
-        min-width: 0;
-        gap: 10px;
-    }
-
-    body:has(.container-suppliers) #group-one h1{
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    body:has(.container-suppliers) header > div:nth-child(2){
-        order: 3;
-        width: 100% !important;
-    }
-
-    body:has(.container-suppliers) #group-two{
-        gap: 8px;
-    }
-
     main:has(> #sidebar):has(.container-suppliers){
         min-height: 93vh;
         background-color: #fff8e9;
