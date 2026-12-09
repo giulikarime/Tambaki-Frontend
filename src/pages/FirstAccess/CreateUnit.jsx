@@ -7,11 +7,11 @@ function CreateUnit() {
     const navigate = useNavigate();
 
     return (
-        <main className="login-page">
+        <main className="login-page create-unit-screen">
 
-            <div className="form-format">
+            <div className="form-format create-unit-form-format">
                 <div className="create-unit-layout-center">
-                    <h1>Cadastre seu restaurante aqui</h1>
+                    <h1>Cadastre seu <br/> restaurante aqui</h1>
                     <form className="create-unit-card">
                         <section className="create-unit-fields" aria-labelledby="restaurant-details-title">
                             <h2 id="restaurant-details-title">DADOS DO RESTAURANTE</h2>

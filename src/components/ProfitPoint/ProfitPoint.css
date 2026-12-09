@@ -90,4 +90,25 @@
     .financial-dashboard .dashboard-summary {
         grid-template-columns: 1fr;
     }
+
+    .financial-dashboard .projection-card {
+        padding: 14px 12px;
+    }
+
+    .financial-dashboard .table-scroll {
+        width: 100%;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+    }
+
+    .financial-dashboard .projection-card table {
+        width: 100%;
+        table-layout: auto;
+        font-size: 15px;
+    }
+
+    .financial-dashboard .projection-card th,
+    .financial-dashboard .projection-card td {
+        padding: 10px 12px;
+    }
 }

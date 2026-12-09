@@ -56,6 +56,8 @@ function Menu() {
     const isDragging = useRef(false);
     const startX = useRef(0);
     const scrollLeftStart = useRef(0);
+    const scrollTargetRef = useRef(0);
+    const scrollAnimatingRef = useRef(false);
 
     function handleFiltersMouseDown(e) {
         const el = filtersContainerRef.current;
@@ -79,6 +81,45 @@ function Menu() {
         const walk = x - startX.current;
         el.scrollLeft = scrollLeftStart.current - walk;
     }
+
+    function animateFiltersWheelScroll() {
+        const el = filtersContainerRef.current;
+        if (!el) {
+            scrollAnimatingRef.current = false;
+            return;
+        }
+
+        const diff = scrollTargetRef.current - el.scrollLeft;
+        if (Math.abs(diff) < 0.5) {
+            el.scrollLeft = scrollTargetRef.current;
+            scrollAnimatingRef.current = false;
+            return;
+        }
+
+        el.scrollLeft += diff * 0.25;
+        requestAnimationFrame(animateFiltersWheelScroll);
+    }
+
+    useEffect(() => {
+        const el = filtersContainerRef.current;
+        if (!el) return;
+
+        function handleFiltersWheel(e) {
+            e.preventDefault();
+
+            const maxScroll = el.scrollWidth - el.clientWidth;
+            scrollTargetRef.current += e.deltaY * 2;
+            scrollTargetRef.current = Math.max(0, Math.min(maxScroll, scrollTargetRef.current));
+
+            if (!scrollAnimatingRef.current) {
+                scrollAnimatingRef.current = true;
+                requestAnimationFrame(animateFiltersWheelScroll);
+            }
+        }
+
+        el.addEventListener('wheel', handleFiltersWheel, { passive: false });
+        return () => el.removeEventListener('wheel', handleFiltersWheel);
+    }, []);
 
     const [menu, setMenu] = useState([]);
     const [isLoadingMenu, setIsLoadingMenu] = useState(true);
@@ -678,7 +719,7 @@ function Menu() {
     return (
         <>
             <Header expanded={expanded} setExpand={setExpand} setHasInteracted={setHasInteracted} />
-            <main>
+            <main className="menu-page">
                 <Sidebar expanded={expanded} hasInteracted={hasInteracted} />
                 <div className="principal-menu-users">
                     <div className="top-container-users">

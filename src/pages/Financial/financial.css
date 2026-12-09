@@ -120,7 +120,149 @@
 
 @media (max-width: 768px){
     main:has(> #sidebar):has(.principal-menu-users):has(.cards-dashboard) .principal-menu-users{
-        padding: 32px 16px 40px;
-        gap: 24px;
+        padding: 24px 16px 88px;
+        gap: 16px;
+    }
+
+    .financial-page .top-container-users {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    main.financial-page .principal-menu-users .top-container-users .container > div {
+        display: flex !important;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        width: auto;
+        align-self: flex-start;
+        align-items: center;
+        gap: 10px !important;
+    }
+
+    .financial-page .top-container-users h1 {
+        font-size: 18px;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .financial-page .top-container-users p {
+        font-size: 12px;
+    }
+
+    .financial-page .btn-back-base {
+        flex: 0 0 32px;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border-radius: 50%;
+        justify-content: center;
+    }
+
+    .financial-page .cards-dashboard {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 10px;
+        width: calc(100% + 24px);
+        margin: 0 -12px;
+        padding: 8px 12px 12px;
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+    }
+
+    .financial-page .cards-dashboard::-webkit-scrollbar {
+        display: none;
+    }
+
+    .financial-page .card-value {
+        flex: 0 0 min(44vw, 180px);
+        min-width: 0;
+        max-width: none;
+        padding: 10px 12px;
+        border-radius: 14px;
+        scroll-snap-align: start;
+    }
+
+    .financial-page .card-value,
+    .financial-page .card-value:hover,
+    .financial-page .card-value:active {
+        transform: none;
+        transition: none;
+        box-shadow: 0 5px 10px rgba(77, 40, 40, 0.377);
+    }
+
+    .financial-page .card-value h2 {
+        min-height: 34px;
+        padding-bottom: 4px;
+        font-size: 12px;
+        line-height: 1.25;
+    }
+
+    .financial-page .card-value-container {
+        gap: 8px;
+    }
+
+    .financial-page .subtitle-card {
+        font-size: 17px;
+    }
+
+    .financial-page .card-value > p:last-child {
+        font-size: 10px;
+    }
+
+    .financial-page .btn-add-card-value {
+        flex: 0 0 auto;
+        padding: 3px;
+    }
+
+    .financial-page .cmv-dashboard {
+        gap: 12px;
+    }
+
+    .financial-page .cmv-top-row {
+        gap: 12px;
+    }
+
+    .financial-page .cmv-bar-card {
+        padding: 12px 10px 8px;
+    }
+
+    .financial-page .cmv-bar-card h3 {
+        font-size: 14px;
+    }
+
+    .financial-page .cmv-totals-column {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .financial-page .cmv-summary-card {
+        min-width: 0;
+        min-height: 104px;
+        padding: 10px;
+    }
+
+    .financial-page .cmv-summary-card h3 {
+        font-size: 11px;
+    }
+
+    .financial-page .cmv-summary-value-row strong {
+        font-size: 20px;
+    }
+
+    .financial-page .cmv-summary-exact {
+        font-size: 10px;
+    }
+
+    .financial-page .cmv-bottom-row {
+        gap: 12px;
+    }
+
+    .financial-page .cmv-donut-card,
+    .financial-page .cmv-comparison-card {
+        padding: 14px 12px;
     }
 }
