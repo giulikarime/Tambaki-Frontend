@@ -17,34 +17,6 @@
     display: flex;
     flex-direction: row;
     justify-content: space-between;
-    align-items: center;
-    width: 100%;
-}
-
-.suppliers-title-group{
-    display: flex;
-    flex-direction: row;
-    gap: 15px;
-    align-items: center;
-}
-
-.suppliers-actions-group{
-    position: relative;
-    z-index: 10;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 15px;
-}
-
-.suppliers-actions-group button{
-    cursor: pointer;
-    pointer-events: auto;
-}
-
-.suppliers-subtitle{
-    color: #777171ff;
-    margin: 0;
 }
 
 .li-style-model{
@@ -157,6 +129,11 @@ li button{
     cursor: pointer;
 }
 
+/* Garante que o overlay e a gaveta lateral do FiltersModal fiquem acima de tudo */
+body:has(.container-suppliers) main > div:last-child:not(.principal-menu-users):not(#sidebar) {
+    z-index: 999 !important;
+}
+
 @media (max-width: 1200px){
     body:has(.container-suppliers) header #group-one > button{
         display: none;
@@ -169,6 +146,8 @@ li button{
         min-height: 93vh;
         padding-bottom: 64px;
         box-sizing: border-box;
+        transform: none !important;
+        overflow: visible !important;
     }
 
     main:has(> #sidebar):has(.container-suppliers) #sidebar.sidebar,
@@ -215,7 +194,8 @@ li button{
         margin: 0;
         padding: 40px 24px;
         box-sizing: border-box;
-        transform: none;
+        transform: none !important;
+        overflow: visible !important;
         gap: 32px;
     }
 
@@ -283,7 +263,7 @@ li button{
         gap: 20px;
     }
 
-    /* Bloco do topo: Linha 1 com Título à esquerda e Botões de ícone à direita | Linha 2 com Subtítulo */
+    /* Topo: Linha 1 com Título à esquerda e Botões de ícone à direita | Linha 2 com Subtítulo */
     main:has(> #sidebar):has(.container-suppliers) .top-container-users{
         position: static !important;
         display: flex !important;
@@ -342,10 +322,9 @@ li button{
         text-align: left !important;
     }
 
-    /* Grupo dos botões empurrado totalmente para a direita */
+    /* Botões alinhados à direita como ícones quadrados arredondados */
     main:has(> #sidebar):has(.container-suppliers) .suppliers-actions-group{
-        position: relative !important;
-        z-index: 15 !important;
+        position: static !important;
         transform: none !important;
         margin-left: auto !important;
         margin-right: 0 !important;
@@ -379,7 +358,6 @@ li button{
         justify-content: center !important;
         gap: 0 !important;
         flex-shrink: 0 !important;
-        pointer-events: auto !important;
     }
 
     main:has(> #sidebar):has(.container-suppliers) .suppliers-actions-group .btn-plus-item.sup{
@@ -513,7 +491,7 @@ li button{
         border: none;
     }
 
-    /* Aumenta a largura dos modais de Adicionar/Editar Fornecedor no mobile */
+    /* Largura do modal no mobile */
     body:has(.container-suppliers) .ReactModal__Content{
         width: 92vw !important;
         max-width: 92vw !important;
