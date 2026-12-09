@@ -55,7 +55,7 @@ function Suppliers(){
     const [editFormData, setEditFormData] = useState({});
 
     const [selectCategoriesForSupplier, setSelectCategoriesForSupplier] = useState([]);
-    const [filterModalIsOpen, setFilterModalIsOpen] = useState(false);
+    const [filterModalIsOpen, setModalFilterIsOpen] = useState(false);
 
     useEffect(() => {
         if (selectedSupplier) {
@@ -79,11 +79,22 @@ function Suppliers(){
         }
     }, [selectedSupplier]);
 
-    const filtersModal = ["Categoria", "Prazo"];
-    
+    const fallbackCategories = Array.from(
+        new Set(
+            allSuppliers.flatMap((s) =>
+                Array.isArray(s.category) ? s.category : s.category ? [s.category] : []
+            )
+        )
+    );
+    const fallbackLeadTimes = Array.from(
+        new Set(allSuppliers.map((s) => s.lead_time_days).filter(Boolean))
+    );
+
+    const filtersTitle = ["Categoria", "Prazo"];
+
     const filtersData = {
-        "Categoria": suppliersEnums.category || [],
-        "Prazo": suppliersEnums.lead_time_days || [],
+        "Categoria": suppliersEnums?.category?.length ? suppliersEnums.category : fallbackCategories,
+        "Prazo": suppliersEnums?.lead_time_days?.length ? suppliersEnums.lead_time_days : fallbackLeadTimes,
     };
 
     const [selectedModalFilters, setSelectedModalFilters] = useState({
@@ -240,7 +251,7 @@ function Suppliers(){
             adress: String(formData.get('adress_add_supplier') || '').trim(),
             category: categoriesArray, 
             url_document: documentUrl || '',
-            lead_time_days: formData.get('lead_time_days_add_supplier'), // Enviado diretamente como Enum string
+            lead_time_days: formData.get('lead_time_days_add_supplier'),
             resposible_name: String(formData.get('resposible_name_add_supplier') || '').trim(),
         };
 
@@ -326,23 +337,35 @@ function Suppliers(){
                 <Sidebar expanded={expanded} hasInteracted={hasInteracted}></Sidebar>
                 <div className="principal-menu-users">
                     <div className="top-container-users">
-                        <div className="container">
-                            <div style={{display:'flex', flexDirection:'row', gap: 15, alignItems:'center'}}>
+                        <div className="container suppliers-header-row">
+                            <div className="suppliers-title-group" style={{display:'flex', flexDirection:'row', gap: 15, alignItems:'center'}}>
                                 <button className="btn-back-base" onClick={()=>navigate(-1)}><ChevronLeft/></button>
                                 <h1>Fornecedores</h1>
                             </div>
-                            <div style={{display:'flex', flexDirection:'row', alignItems:'center', gap:15}}>
-                                <button onClick={()=>{
-                                    setSelectCategoriesForSupplier([]);
-                                    handleRemoveFile();
-                                    setCreateSupModalIsOpen(true);
-                                }} className='btn-plus-item sup'>Adicionar Fornecedor<Plus/></button>
+                            <div className="suppliers-actions-group" style={{display:'flex', flexDirection:'row', alignItems:'center', gap:15}}>
                                 <button
-                                    onClick={()=>setFilterModalIsOpen(!filterModalIsOpen)}
-                                    className='btn-funnel-base btn-plus-item blue-filter'>Filtrar <Funnel size={20}/></button>
+                                    onClick={()=>{
+                                        setSelectCategoriesForSupplier([]);
+                                        handleRemoveFile();
+                                        setCreateSupModalIsOpen(true);
+                                    }}
+                                    className='btn-plus-item sup'
+                                    aria-label="Adicionar Fornecedor"
+                                >
+                                    <span className="btn-label-desktop">Adicionar Fornecedor</span>
+                                    <Plus/>
+                                </button>
+                                <button
+                                    onClick={()=>setModalFilterIsOpen(!filterModalIsOpen)}
+                                    className="btn-funnel-base btn-plus-item blue-filter"
+                                    aria-label="Filtrar"
+                                >
+                                    <span className="btn-label-desktop">Filtrar</span>
+                                    <Funnel size={20}/>
+                                </button>
                             </div>
                         </div>
-                        <p style={{ color: '#777171ff' }}>Localize seus fornecedores e edite informações</p>
+                        <p className="suppliers-subtitle" style={{ color: '#777171ff' }}>Localize seus fornecedores e edite informações</p>
                     </div>
                     <div className="container-suppliers">
                         <table className="table"> 
@@ -591,15 +614,18 @@ function Suppliers(){
                                                             </ul>
                                                             {enableEditMode && (
                                                                 <button 
+                                                                    className="add-category-ul-list"
                                                                     type="button"
                                                                     onClick={(e)=>{
                                                                         e.stopPropagation();
                                                                         setAddCategorySelectIsClicked(!addCategorySelectIsClicked);
                                                                     }}
-                                                                    className="add-category-ul-list"><Plus/></button> 
+                                                                >
+                                                                    <Plus/>
+                                                                </button>
                                                             )}
                                                         </div>
-                                                        {addCategorySelectIsClicked && (
+                                                        {addCategorySelectIsClicked && enableEditMode && (
                                                             <ul className="add-categorie-select-sup">
                                                                 {filtersData['Categoria']?.map((cat,i)=>(
                                                                     <li key={i}>
@@ -620,26 +646,18 @@ function Suppliers(){
                                                     item.type === 'file' ? (
                                                         <div key={index} className="fields">
                                                             <label>Contrato Assinado</label>
-                                                            <button type="button" 
-                                                                onClick={enableEditMode ? handleButtonFile : () => {
-                                                                    const doc = documentUrl || selectedSupplier?.url_document;
-                                                                    if (doc) {
-                                                                        window.open(doc, '_blank', 'noopener,noreferrer');
-                                                                    } else {
-                                                                        setFormError('Nenhum arquivo cadastrado para esse fornecedor.');
-                                                                        setAlertType('error');
-                                                                        setAlertModalIsOpen(true);
-                                                                    }
-                                                                }} 
-                                                                className="btn-modal-file-users">
-                                                                <p>{enableEditMode ? 'Adicionar Arquivo' : 'Ver arquivo'}</p>
-                                                                {enableEditMode && (
-                                                                    <input hidden type="file" ref={fileRef} onChange={handleFileClick}/>
-                                                                )}
+                                                            <button
+                                                                type="button"
+                                                                disabled={!enableEditMode}
+                                                                onClick={handleButtonFile}
+                                                                className="btn-modal-file-users"
+                                                            >
+                                                                <input hidden onChange={handleFileClick} ref={fileRef} type="file"/>
+                                                                <p>Adicionar arquivo</p>
                                                             </button>
                                                             <div className='file_name_style'>
                                                                 <p style={{fontSize: 14, whiteSpace: 'nowrap'}}>{fileName}</p>
-                                                                {enableEditMode && fileName !== "Nenhum arquivo selecionado." && (
+                                                                {fileName !== "Nenhum arquivo selecionado." && enableEditMode && (
                                                                     <button type="button" onClick={handleRemoveFile}>
                                                                         <X color={'#3553b5'} size={15}/>
                                                                     </button>
@@ -649,22 +667,21 @@ function Suppliers(){
                                                     ) : (
                                                         <div key={index} className="fields">
                                                             <label>{item.label}</label>
-                                                            <input 
+                                                            <input
+                                                                className="input-select-model"
                                                                 disabled={!enableEditMode}
-                                                                className="input-select-model" 
-                                                                name={item.name} 
-                                                                type={item.type} 
                                                                 value={item.field === 'phone'
-                                                                    ? formatBrazilianPhone(editFormData[item.field])
-                                                                    : editFormData[item.field] || ''}
-                                                                onChange={(e) => setEditFormData({
-                                                                    ...editFormData,
-                                                                    [item.field]: item.field === 'phone'
+                                                                    ? formatBrazilianPhone(editFormData[item.field] || '')
+                                                                    : (editFormData[item.field] || '')}
+                                                                onChange={(e) => {
+                                                                    const nextValue = item.field === 'phone'
                                                                         ? formatBrazilianPhone(e.target.value)
-                                                                        : e.target.value,
-                                                                })}
+                                                                        : e.target.value;
+                                                                    setEditFormData(prev => ({ ...prev, [item.field]: nextValue }));
+                                                                }}
+                                                                type={item.type}
+                                                                placeholder={item.placeholder}
                                                                 maxLength={item.field === 'phone' ? 15 : undefined}
-                                                                inputMode={item.field === 'phone' ? 'tel' : undefined}
                                                             />
                                                         </div>
                                                     )
@@ -672,15 +689,14 @@ function Suppliers(){
                                             ) : (
                                                 <div key={index} className="fields">
                                                     <label>{item.label}</label>
-                                                    <select 
-                                                        disabled={!enableEditMode} 
-                                                        className="input-select-model" 
-                                                        name={item.name} 
+                                                    <select
+                                                        className="input-select-model"
+                                                        disabled={!enableEditMode}
                                                         value={editFormData[item.field] || ''}
-                                                        onChange={(e) => setEditFormData({ ...editFormData, [item.field]: e.target.value })}
+                                                        onChange={(e) => setEditFormData(prev => ({ ...prev, [item.field]: e.target.value }))}
                                                     >
-                                                        {filtersData["Prazo"].map((prazo, idx)=>(
-                                                            <option key={idx} value={prazo}>{String(prazo).replaceAll('_', ' ')}</option>
+                                                        {filtersData["Prazo"].map((prazo, index)=>(
+                                                            <option key={index} value={prazo}>{String(prazo).replaceAll('_', ' ')}</option>
                                                         ))}
                                                     </select>
                                                 </div>
@@ -688,9 +704,16 @@ function Suppliers(){
                                         ))}
                                     </div>
                                     {enableEditMode && (
-                                        <div style={{display:'flex', flexDirection:'row', gap: 10, marginTop: '20px'}}>
-                                            <button className="btn-modal-submit" type="submit">Salvar</button>
-                                            <button type="button" onClick={handleDeleteSupplier} className="btn-modal-submit trash"><Trash/></button>
+                                        <div style={{display:'flex', flexDirection:'row', gap:'15px', marginTop:'15px'}}>
+                                            <button className="btn-modal-submit" type="submit">Salvar alterações</button>
+                                            <button
+                                                type="button"
+                                                onClick={handleDeleteSupplier}
+                                                className="btn-modal-submit"
+                                                style={{backgroundColor:'#d95064', display:'flex', alignItems:'center', gap:'8px'}}
+                                            >
+                                                Excluir <Trash size={18}/>
+                                            </button>
                                         </div>
                                     )}
                                 </form>
@@ -701,23 +724,19 @@ function Suppliers(){
 
                 <FiltersModal
                     isOpen={filterModalIsOpen}
-                    setIsOpen={setFilterModalIsOpen}
-                    filtersTitle={filtersModal}
+                    setIsOpen={setModalFilterIsOpen}
+                    filtersTitle={filtersTitle}
                     filtersData={filtersData}
                     selectedFilters={selectedModalFilters}
-                    setSelectedFilters={(filters) => {
-                        setSelectedModalFilters(filters);
-                        setCurrentPage(1);
-                    }}
-                />
-
-                <AlertModals
-                    phrase={formSuccess ? formSuccess : formError}
-                    isOpen={alertModalIsOpen}
-                    setIsOpen={setAlertModalIsOpen}
-                    type={alertType}
+                    setSelectedFilters={setSelectedModalFilters}
                 />
             </main>
+            <AlertModals
+                phrase={formSuccess || formError}
+                isOpen={alertModalIsOpen}
+                setIsOpen={setAlertModalIsOpen}
+                type={alertType}
+            />
         </>
     );
 }

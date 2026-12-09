@@ -206,31 +206,146 @@
 }
 
 @media (max-width: 768px) {
+    #root:has(#finish-ticket-page){
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+    }
+
+    #root:has(#finish-ticket-page) > :not(main){
+        flex-shrink: 0;
+    }
+
+    #finish-ticket-page{
+        flex: 1;
+        width: 100%;
+        min-height: 0;
+        flex-direction: column;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    #finish-ticket-page #sidebar{
+        height: 64px;
+        max-height: 64px;
+        min-height: 0;
+    }
+
     #finish-ticket-page #ft-container{
-        padding: 32px 16px 40px;
+        --content-width: 340px;
+        flex: none;
+        width: 100%;
+        margin: 0;
+        padding: 32px 20px 96px;
+        align-items: center;
+        gap: 22px;
+    }
+
+    #finish-ticket-page .ft-top,
+    #finish-ticket-page .ft-layout{
+        width: min(100%, var(--content-width));
+    }
+
+    #finish-ticket-page .ft-top{
+        gap: 12px;
     }
 
     #finish-ticket-page .ft-top h1{
-        font-size: 24px;
+        font-size: 20px;
+        white-space: nowrap;
+        color: #1b1343;
+        margin: 0;
     }
 
+    /* Inverte a ordem no mobile para exibir Desconto e Pagamento antes do card */
     #finish-ticket-page .ft-layout{
-        flex-direction: column;
-        gap: 24px;
+        flex-direction: column-reverse;
+        gap: 28px;
     }
 
-    #finish-ticket-page #ft-card,
     #finish-ticket-page #ft-options{
+        flex: none;
         width: 100%;
+        padding-top: 0;
+        gap: 8px;
+    }
+
+    #finish-ticket-page #ft-options label{
+        margin-top: 10px;
+        font-size: 15px;
+    }
+
+    #finish-ticket-page #ft-options label:first-child{
+        margin-top: 0;
+    }
+
+    #finish-ticket-page #ft-discount,
+    #finish-ticket-page #ft-payment{
+        padding: 11px 16px;
+        border-radius: 18px;
+        font-size: 14px;
+    }
+
+    #finish-ticket-page .ft-select-wrap svg{
+        right: 14px;
     }
 
     #finish-ticket-page #ft-card{
         flex: none;
-        padding: 24px;
+        width: 100%;
+        padding: 24px 22px;
+        border-radius: 36px;
+        gap: 10px;
     }
 
-    #finish-ticket-page #ft-options{
-        flex: none;
-        padding-top: 0;
+    #finish-ticket-page #ft-card h2{
+        font-size: 21px;
+        margin: 0;
+    }
+
+    #finish-ticket-page .ft-card-sub{
+        margin-top: -6px;
+        font-size: 12px;
+    }
+
+    #finish-ticket-page .ft-items{
+        margin-top: 12px;
+        padding: 0;
+        gap: 8px;
+        max-height: 200px;
+        font-size: 13px;
+    }
+
+    #finish-ticket-page .ft-items li{
+        align-items: center;
+    }
+
+    #finish-ticket-page .ft-divider{
+        display: none;
+    }
+
+    #finish-ticket-page .ft-line{
+        font-size: 14px;
+    }
+
+    #finish-ticket-page .ft-line:first-of-type{
+        margin-top: 18px;
+    }
+
+    #finish-ticket-page .ft-line.ft-total{
+        margin-top: 4px;
+        font-size: 17px;
+    }
+
+    #finish-ticket-page .ft-line.ft-total span:last-child{
+        font-size: 17px;
+    }
+
+    #finish-ticket-page #ft-finalize{
+        margin-top: 14px;
+        padding: 10px 24px;
+        border-radius: 18px;
+        font-size: 14px;
     }
 }

@@ -287,14 +287,141 @@
     cursor: pointer;
 }
 
+/* ===== Telas pequenas ===== */
 @media (max-width: 768px) {
+    /* a página ocupa exatamente a tela, sem empurrar o cabeçalho para fora */
+    #root:has(#order-ticket-page) {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+    }
+
+    #root:has(#order-ticket-page) > :not(main) {
+        flex-shrink: 0;
+    }
+
+    #order-ticket-page {
+        flex: 1;
+        width: 100%;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
     #order-ticket-page #sidebar {
         height: 64px;
         max-height: 64px;
         min-height: 0;
     }
 
+    #order-ticket-page {
+        --table-size: 78px;
+        --column-gap: 32px;
+        --row-gap: 18px;
+        --content-width: 300px;
+    }
+
     #order-ticket-page #principal-menu-order {
-        transform: scale(1.1);
+        transform: none;
+        min-height: max-content;
+        padding: 48px 20px 90px; /* o primeiro valor é o espaço abaixo do header */
+        align-items: center;
+        justify-content: flex-start;
+        gap: 18px;
+    }
+
+    /* título, campo, mesas e botão com a mesma largura, centralizados */
+    #order-ticket-page #container,
+    #order-ticket-page #sec-container,
+    #order-ticket-page .actions-buttons {
+        width: min(100%, var(--content-width));
+    }
+
+    #order-ticket-page #container {
+        gap: 18px;
+    }
+
+    #order-ticket-page .groups-top-container {
+        gap: 10px;
+    }
+
+    #order-ticket-page .groups-top-container h1 {
+        font-size: 20px;
+        color: #1e1245;
+    }
+
+    #order-ticket-page #input-client-order {
+        width: 100%;
+        min-width: 0;
+        padding: 7px 12px;
+        font-size: 13px;
+        border: none;
+        border-radius: 12px;
+        background-color: #efefef;
+    }
+
+    #order-ticket-page #container p {
+        font-size: 12px;
+    }
+
+    /* quadrado 3 x 3 com rolagem vertical */
+    #order-ticket-page #tables-list-order {
+        box-sizing: border-box;
+        flex: 1 1 auto;
+        width: 100%;
+        height: calc(3 * var(--table-size) + 2 * var(--row-gap) + 8px);
+        grid-template-columns: repeat(3, var(--table-size));
+        grid-template-rows: none;
+        grid-auto-rows: var(--table-size);
+        grid-auto-flow: row;
+        align-content: start;
+        justify-content: space-between;
+        gap: var(--row-gap) 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        touch-action: pan-y;
+    }
+
+    #order-ticket-page #tables-list-order > p {
+        grid-column: 1 / -1;
+        text-align: center;
+    }
+
+    #order-ticket-page .selected-table {
+        font-size: 12px;
+    }
+
+    #order-ticket-page .selected-table b {
+        font-size: 20px;
+        font-weight: 400;
+    }
+
+    #order-ticket-page .selected-table.select b {
+        font-weight: 700;
+    }
+
+    #order-ticket-page .selected-table.not-select {
+        border-color: #75628f;
+    }
+
+    #order-ticket-page .selected-table.select {
+        background-color: #1e1245;
+        border-color: #1e1245;
+        font-weight: 700;
+    }
+
+    #order-ticket-page .selected-table.occupied {
+        border-color: #bcb0c4;
+        color: #8a8590;
+    }
+
+    #order-ticket-page #btn-select-table {
+        width: 144px;
+        padding: 10px 12px;
+        font-size: 13px;
+        border: none;
+        border-radius: 12px;
     }
 }

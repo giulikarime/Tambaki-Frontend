@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import Header from "../../components/HeaderAndSidebar/Header";
 import Sidebar from "../../components/HeaderAndSidebar/Sidebar";
 import { useNavigate } from "react-router-dom";
-import {ChevronLeft,Funnel,Plus,Search,SquarePen,Trash, X} from "lucide-react";
-import './users_page.css'
-import Modal from 'react-modal'
-import { uploadFile } from "../../services/upload";
+import { ChevronLeft, Funnel, Plus, SquarePen, Trash, X } from "lucide-react";
+import './users_page.css';
+import Modal from 'react-modal';
+import { uploadFile, deleteFile } from "../../services/upload";
 import { getUsers, createUsers, editUsers, deleteUsers, getUserEnums } from "../../services/user";
 import FiltersModal from "../../components/FiltersModal/FiltersModal";
 import { getLoggedUser } from "../../services/auth";
@@ -22,25 +22,24 @@ function UsersPage(){
     const [expanded, setExpand] = useState(false);
     const [hasInteracted, setHasInteracted] = useState(false);
     const navigate = useNavigate();
-    const [formError,setFormError] = useState('');
-    const [formSuccess,setFormSuccess] = useState('');
-    const [alertType,setAlertType] = useState('');
-    const [alertModalIsOpen,setAlertModalIsOpen] = useState('');
-    const [documentUrl,setDocumentUrl] = useState('');
-    const [fileName,setFileName] = useState('Nenhum arquivo selecionado.')
-    const [newDocumentUrlUser,setNewDocumentUrlUser] = useState(fileName)
-    const [editUserStatus,setEditUserStatus] = useState(false);
+    const [formError, setFormError] = useState('');
+    const [formSuccess, setFormSuccess] = useState('');
+    const [alertType, setAlertType] = useState('');
+    const [alertModalIsOpen, setAlertModalIsOpen] = useState(false);
+    const [documentUrl, setDocumentUrl] = useState('');
+    const [fileName, setFileName] = useState('Nenhum arquivo selecionado.');
+    const [newDocumentUrlUser, setNewDocumentUrlUser] = useState(fileName);
 
-    const [allUsers,setAllUsers] = useState(() => getCached('users:list') ?? []);
+    const [allUsers, setAllUsers] = useState(() => getCached('users:list') ?? []);
     const [isLoadingUsers, setIsLoadingUsers] = useState(() => !hasCached('users:list'));
     const user = getLoggedUser();
-    const [search,setSearch] = useState('');
+    const [search, setSearch] = useState('');
 
-    const [usersEnums,setUsersEnums] = useState(() => getCached('users:enums') ?? {
+    const [usersEnums, setUsersEnums] = useState(() => getCached('users:enums') ?? {
         access_level: [],
         employ_type: [],
         shift: [],
-    })
+    });
 
     const inputValues = [
         { label: 'Nome Completo', model: 'input', type: 'text', name: 'name_add_user', placeholder: 'Digite um nome...', placeholderEdit: 'name', schema: 'name' },
@@ -58,18 +57,18 @@ function UsersPage(){
         { label: 'Banco', model: 'input', type: 'text', name: 'bank_add_user', placeholder: 'Exemplo.: Bradesco...', placeholderEdit: 'bankName', schema: 'bankName' },
     ];
 
-    //modais
-    const [createUserModalIsOpen,setCreateUserModalIsOpen] = useState(false);
-    const [editUserModalIsOpen,setEditUserModalIsOpen] = useState(false);
-    const [enableEditMode,setEnableEditMode] = useState(false);
-    const [selectedUser,setSelectedUser] = useState(null);
+    // modais
+    const [createUserModalIsOpen, setCreateUserModalIsOpen] = useState(false);
+    const [editUserModalIsOpen, setEditUserModalIsOpen] = useState(false);
+    const [enableEditMode, setEnableEditMode] = useState(false);
+    const [selectedUser, setSelectedUser] = useState(null);
 
-    const filtersModal = ["Nível de Acesso", "Modelo de Contrato", "Horário de Trabalho"];
+    const filtersTitle = ["Nível de Acesso", "Modelo de Contrato", "Horário de Trabalho"];
     
     const filtersData = {
-        "Nível de Acesso": usersEnums.access_level,
-        "Modelo de Contrato": usersEnums.employ_type,
-        "Horário de Trabalho": usersEnums.shift,
+        "Nível de Acesso": usersEnums.access_level || [],
+        "Modelo de Contrato": usersEnums.employ_type || [],
+        "Horário de Trabalho": usersEnums.shift || [],
     };
 
     const [selectedModalFilters, setSelectedModalFilters] = useState({
@@ -120,7 +119,7 @@ function UsersPage(){
         displayedPage * USERS_PER_PAGE,
     );
 
-    useEffect(()=>{
+    useEffect(() => {
         async function get_enums() {
             try {
                 const enums_users = await getUserEnums();
@@ -131,7 +130,7 @@ function UsersPage(){
         }
 
         get_enums();
-    },[])
+    }, []);
 
     const [filterModalIsOpen, setModalFilterIsOpen] = useState(false);
 
@@ -161,19 +160,20 @@ function UsersPage(){
             flexDirection: 'column',
             gap: '20px'
         }
-    }
+    };
 
     const fileRef = useRef(null);
 
     function handleButtonFile(){
-        fileRef.current.click()
+        fileRef.current?.click();
     }
 
     async function handleFileClick(event) {
         const file = event.target.files[0];
 
         if(!file){
-            setFileName('Nenhum arquivo selecionado');
+            setFileName('Nenhum arquivo selecionado.');
+            return;
         }
 
         setFileName(file.name);
@@ -181,6 +181,7 @@ function UsersPage(){
         try {
             const url = await uploadFile(file);
             setDocumentUrl(url);
+            setNewDocumentUrlUser(url);
         } catch (error) {
             console.error("Erro ao enviar arquivo: ", error);
             setFormError('Não foi possível enviar o arquivo.');
@@ -188,7 +189,7 @@ function UsersPage(){
     }
 
     async function handleRemoveFile() {
-         try {
+        try {
             if (documentUrl) {
                 await deleteFile(documentUrl);
             }
@@ -196,8 +197,8 @@ function UsersPage(){
             console.error("Erro ao remover o arquivo do servidor: ", error);
         } finally {
             setFileName('Nenhum arquivo selecionado.');
-            setDocumentUrl(null);
-            setFormError(null);
+            setDocumentUrl('');
+            setFormError('');
 
             if (fileRef.current) {
                 fileRef.current.value = '';
@@ -209,9 +210,9 @@ function UsersPage(){
         if (!hasCached('users:list')) setIsLoadingUsers(true);
         try{
             const users = await getUsers();
-            setAllUsers(users);
+            setAllUsers(users || []);
         } catch (error){
-            console.error("Erro ao carregar usuários.",error);
+            console.error("Erro ao carregar usuários.", error);
         } finally {
             setIsLoadingUsers(false);
         }
@@ -226,7 +227,7 @@ function UsersPage(){
     }
 
     async function handleCreateUser(e) {
-        e.preventDefault('');
+        e.preventDefault();
         setFormError('');
         setFormSuccess('');
         setAlertType('');
@@ -248,7 +249,7 @@ function UsersPage(){
             active: true,
             employe_document: documentUrl,
             storeUnitId: user?.storeUnitId
-        }
+        };
 
         try{
             await createUsers(payload);
@@ -258,7 +259,7 @@ function UsersPage(){
             setCreateUserModalIsOpen(false);
             setAlertType('success');
             setAlertModalIsOpen(true);
-            e.target.reset()
+            e.target.reset();
         } catch(error){
             console.error(error.message);
             setFormError(error.message);
@@ -268,12 +269,11 @@ function UsersPage(){
     }
 
     async function handleEditUser(e) {
-        e.preventDefault('');
+        e.preventDefault();
         setFormError('');
         setFormSuccess('');
         setAlertType('');
         const formData = new FormData(e.target);
-        console.log(parseNumberOrFallback(formData,'salary_add_user',selectedUser.salary));
         const payload = {
             name: String(formData.get('name_add_user')) || selectedUser.name,
             cpf: String(formData.get('cpf_add_user')) || selectedUser.cpf,
@@ -281,27 +281,28 @@ function UsersPage(){
             phone: String(formData.get('phone_add_user')).replace(/\D/g, '') || selectedUser.phone,
             password: String(formData.get('pass_add_user')) || selectedUser.password,
             role: formData.get('role_add_user') || selectedUser.role,
-            access_level: formData.get('access_level_add_user')  || selectedUser.access_level,
+            access_level: formData.get('access_level_add_user') || selectedUser.access_level,
             employ_type: formData.get('employ_add_user') || selectedUser.employ_type,
             shift: formData.get('shift_add_user') || selectedUser.shift,
-            hire_date: new Date(formData.get('date_add_user')).toISOString() || selectedUser.hire_date,
+            hire_date: formData.get('date_add_user') ? new Date(formData.get('date_add_user')).toISOString() : selectedUser.hire_date,
             weekly_hours: parseInt(formData.get('hours_add_user')) || selectedUser.weekly_hours,
-            salary: parseNumberOrFallback(formData,'salary_add_user',selectedUser.salary),
+            salary: parseNumberOrFallback(formData, 'salary_add_user', selectedUser.salary),
             bankName: String(formData.get('bank_add_user')) || selectedUser.bankName,
             active: true,
-            employe_document: documentUrl || selectedUser.employe_document,
+            employe_document: documentUrl || newDocumentUrlUser || selectedUser.employe_document,
             storeUnitId: user?.storeUnitId
-        }
+        };
 
         try{
-            await editUsers(payload,selectedUser.id);
+            await editUsers(payload, selectedUser.id);
             await handleGetUsers();
             setEditUserModalIsOpen(false);
+            setEnableEditMode(false);
             setFormSuccess(`Funcionário(a) ${selectedUser.name} editado com sucesso!`);
             setAlertType('success');
             setAlertModalIsOpen(true);
             setSelectedUser(null);
-            e.target.reset()
+            e.target.reset();
         } catch(error){
             console.error(error.message);
             setFormError(error.message);
@@ -318,7 +319,7 @@ function UsersPage(){
             await deleteUsers(selectedUser.id);
             await handleGetUsers();
             setEditUserModalIsOpen(false);
-            setEditUserStatus(false);
+            setEnableEditMode(false);
             setAlertType('success');
             setFormSuccess(`${selectedUser.name} deletado com sucesso!`);
             setAlertModalIsOpen(true);
@@ -330,37 +331,48 @@ function UsersPage(){
         }
     }
 
-    useEffect(()=>{
+    useEffect(() => {
         handleGetUsers();
-    },[])
+    }, []);
 
     useEffect(() => {
-            if (editUserModalIsOpen && selectedUser) {
-                setNewDocumentUrlUser(selectedUser.employe_document);
-            }
-            }, [editUserModalIsOpen, selectedUser]);
-
+        if (editUserModalIsOpen && selectedUser) {
+            setNewDocumentUrlUser(selectedUser.employe_document);
+        }
+    }, [editUserModalIsOpen, selectedUser]);
 
     return(
         <>
-            <Header expanded={expanded} setExpand={setExpand} setHasInteracted={setHasInteracted} ></Header>
+            <Header expanded={expanded} setExpand={setExpand} setHasInteracted={setHasInteracted}></Header>
             <main>
-                <Sidebar expanded={expanded} hasInteracted={hasInteracted} ></Sidebar>
+                <Sidebar expanded={expanded} hasInteracted={hasInteracted}></Sidebar>
                 <div className="principal-menu-users">
                     <div className="top-container-users">
-                        <div className="container">
-                            <div style={{display:'flex',flexDirection:'row',gap: 15,alignItems:'center'}}>
-                                <button className="btn-back-base" onClick={()=>navigate(-1)}><ChevronLeft></ChevronLeft></button>
+                        <div className="container users-header-row">
+                            <div className="users-title-group" style={{display:'flex',flexDirection:'row',gap: 15,alignItems:'center'}}>
+                                <button className="btn-back-base" onClick={()=>navigate(-1)}><ChevronLeft/></button>
                                 <h1>Usuários</h1>
                             </div>
-                            <div style={{display:'flex',flexDirection:'row',alignItems:'center',gap:15}}>
-                                <button onClick={()=>setCreateUserModalIsOpen(!createUserModalIsOpen)} className='btn-plus-item orange'>Adicionar Usuário<Plus></Plus></button>
+                            <div className="users-actions-group" style={{display:'flex',flexDirection:'row',alignItems:'center',gap:15}}>
+                                <button
+                                    onClick={()=>setCreateUserModalIsOpen(!createUserModalIsOpen)}
+                                    className='btn-plus-item orange'
+                                    aria-label="Adicionar Usuário"
+                                >
+                                    <span className="btn-label-desktop">Adicionar Usuário</span>
+                                    <Plus/>
+                                </button>
                                 <button
                                     onClick={()=>setModalFilterIsOpen(!filterModalIsOpen)}
-                                className="btn-funnel-base btn-plus-item filter">Filtrar <Funnel size={20}></Funnel></button>
+                                    className="btn-funnel-base btn-plus-item filter"
+                                    aria-label="Filtrar"
+                                >
+                                    <span className="btn-label-desktop">Filtrar</span>
+                                    <Funnel size={20}/>
+                                </button>
                             </div>
                         </div>
-                        <p style={{ color: '#777171ff' }}>Localize seus usuários e edite informações</p>
+                        <p className="users-subtitle" style={{ color: '#777171ff' }}>Localize seus usuários e edite informações</p>
                     </div>
                     <div className="container-users">
                         <table className="table">
@@ -374,34 +386,36 @@ function UsersPage(){
                                     <th className='users-colors'>INFORMAÇÕES</th>
                                 </tr>
                             </thead>
-                                <tbody>
+                            <tbody>
                                 {isLoadingUsers ? (
                                     <tr>
                                         <td colSpan="6" style={{ textAlign: 'center' }}>
                                             <p><LoadingMessage>Carregando usuários...</LoadingMessage></p>
                                         </td>
                                     </tr>
-                                ) : filteredUsers.length != 0 ? 
-                                    paginatedUsers.map((employees,index)=>(
-                                            <tr className="tr-th-group" key={index}>
-                                                    <td>{employees.name}</td>
-                                                    <td>{employees.role}</td>
-                                                    <td>{employees.email}</td>
-                                                    <td>{formatBrazilianPhone(employees.phone)}</td>
-                                                    <td>{employees.access_level}</td>
-                                                    <td><button onClick={()=>{
-                                                        setEditUserModalIsOpen(true)
-                                                        setSelectedUser(employees)
-                                                        }} className="see-more-users">Ver mais</button></td>
-                                                </tr>
-                                        )) : (
-                                            <tr>
-                                                <td colSpan="6" style={{ textAlign: 'center' }}>
-                                                    <p>Nenhum usuário encontrado.</p>
-                                                </td>
-                                            </tr>
-                                        )    
-                                    }
+                                ) : filteredUsers.length !== 0 ? 
+                                    paginatedUsers.map((employees, index) => (
+                                        <tr className="tr-th-group" key={index}>
+                                            <td>{employees.name}</td>
+                                            <td>{employees.role}</td>
+                                            <td>{employees.email}</td>
+                                            <td>{formatBrazilianPhone(employees.phone)}</td>
+                                            <td>{employees.access_level}</td>
+                                            <td>
+                                                <button onClick={() => {
+                                                    setEditUserModalIsOpen(true);
+                                                    setSelectedUser(employees);
+                                                }} className="see-more-users">Ver mais</button>
+                                            </td>
+                                        </tr>
+                                    )) : (
+                                        <tr>
+                                            <td colSpan="6" style={{ textAlign: 'center' }}>
+                                                <p>Nenhum usuário encontrado.</p>
+                                            </td>
+                                        </tr>
+                                    )
+                                }
                             </tbody>
                         </table>
                     </div>
@@ -416,7 +430,7 @@ function UsersPage(){
 
                 <Modal
                     isOpen={createUserModalIsOpen}
-                    onRequestClose={()=>setCreateUserModalIsOpen(!createUserModalIsOpen)}
+                    onRequestClose={()=>setCreateUserModalIsOpen(false)}
                     contentLabel="Criar Usuário"
                     shouldCloseOnOverlayClick={true}
                     style={modalStyle}
@@ -424,14 +438,13 @@ function UsersPage(){
                     <div className="top-container">
                         <div className="group-one-top-container">
                             <h2>Adicionar Funcionário</h2>
-                            <button onClick={()=>setCreateUserModalIsOpen(!createUserModalIsOpen)}>&times;</button>
+                            <button onClick={()=>setCreateUserModalIsOpen(false)}>&times;</button>
                         </div>
-                        <p style={{'fontSize': 15,'color': '#777171ff'}}>Adicione funcionários e ou usuários à sua unidade.</p>
+                        <p style={{fontSize: 15, color: '#777171ff'}}>Adicione funcionários e ou usuários à sua unidade.</p>
                     </div>
-                    <form action="" onSubmit={handleCreateUser}>
-
+                    <form onSubmit={handleCreateUser}>
                         <div className="container-form">
-                            {inputValues.map((item,index)=>(
+                            {inputValues.map((item, index) => (
                                 item.model === 'input' ? (
                                     <div key={index} className="fields">
                                         <label>{item.label}</label>
@@ -451,31 +464,34 @@ function UsersPage(){
                                 ) : (
                                     <div key={index} className="fields">
                                         <label>{item.label}</label>
-                                        <select className="input-select-model" name={item.name} id="">
+                                        <select className="input-select-model" name={item.name}>
                                             {item.enum ? 
-                                            item.user_enum?.filter((u_enum) => !(
-                                                item.schema === 'access_level' &&
-                                                user?.access_level === 'Senior' &&
-                                                u_enum === 'Master'
-                                            )).map((u_enum,i)=>(
-                                                <option value={u_enum} key={i}>{u_enum.replaceAll('_',' ')}</option>
-                                            )) : ('')}
+                                                item.user_enum?.filter((u_enum) => !(
+                                                    item.schema === 'access_level' &&
+                                                    user?.access_level === 'Senior' &&
+                                                    u_enum === 'Master'
+                                                )).map((u_enum, i) => (
+                                                    <option value={u_enum} key={i}>{u_enum.replaceAll('_', ' ')}</option>
+                                                )) : null
+                                            }
                                         </select>
                                     </div>
                                 )
                             ))}
 
                             <div className="fields">
-                                <label htmlFor="">Contrato de Trabalho</label>
+                                <label>Contrato de Trabalho</label>
                                 <button type="button" onClick={handleButtonFile} className="btn-modal-file-users">
-                                    <input hidden onChange={handleFileClick} ref={fileRef} type="file" name="" id="" />
+                                    <input hidden onChange={handleFileClick} ref={fileRef} type="file" />
                                     <p>Adicionar arquivo</p>
                                 </button>
                                 <div className='file_name_style'>
                                     <p style={{fontSize: 14, whiteSpace: 'nowrap'}}>{fileName}</p>
-                                    {fileName === "Nenhum arquivo selecionado." ? "" : <button type="button" onClick={handleRemoveFile}>
-                                        <X color={'#3553b5'} size={15}></X>
-                                    </button>}
+                                    {fileName === "Nenhum arquivo selecionado." ? "" : (
+                                        <button type="button" onClick={handleRemoveFile}>
+                                            <X color={'#3553b5'} size={15}/>
+                                        </button>
+                                    )}
                                 </div>
                             </div>
                         </div>
@@ -485,164 +501,170 @@ function UsersPage(){
 
                 <Modal
                     isOpen={editUserModalIsOpen}
-                    onRequestClose={()=>{
-                        setEditUserModalIsOpen(false)
-                        setEnableEditMode(!enableEditMode);
+                    onRequestClose={() => {
+                        setEditUserModalIsOpen(false);
+                        setEnableEditMode(false);
                     }}
                     contentLabel="Editar Usuário"
                     shouldCloseOnOverlayClick={true}
                     style={modalStyle}
                 >
-                    {(()=>{
+                    {(() => {
                         const principal_edit_text = enableEditMode ? `Edite ${selectedUser?.name}` : `${selectedUser?.name}`;
                         const enable_edit_text = enableEditMode ? `Desabilitar Edição` : `Habilitar Edição`;
-                        const subtitle_edit_text = enableEditMode ? `Edite os dados de ${selectedUser?.name}` : "" ;
+                        const subtitle_edit_text = enableEditMode ? `Edite os dados de ${selectedUser?.name}` : "";
 
-                        return(
+                        return (
                             <>
-                            <div className="top-container">
-                                <div className="group-one-top-container">
-                                    <h2>{principal_edit_text}</h2>
-                                    <button
-                                        onClick={()=>setEnableEditMode(!enableEditMode)}
-                                        style={{display:'flex',flexDirection:'row',alignItems:'center',gap:'10px',fontSize:'18px'}}>{enable_edit_text}<SquarePen></SquarePen></button>
-                                    <button onClick={()=>{
-                                        setEditUserModalIsOpen(false)
-                                        setEnableEditMode(!enableEditMode)
-                                    }}>&times;</button>
-                                </div>
-                                <p style={{'fontSize': 15,'color': '#777171ff'}}>{subtitle_edit_text}</p>
-                            </div>
-                            <form action="" onSubmit={handleEditUser}>
-
-                                <div className="container-form">
-                                    {inputValues.map((item,index)=>(
-                                        item.type === 'date' ? (
-                                            <div 
-                                                key={index} 
-                                                className="fields"
-                                            >
-                                                <label>{item.label}</label>
-                                                <input
-                                                defaultValue={
-                                                    selectedUser?.[item.schema]
-                                                        ? new Date(selectedUser[item.schema]).toISOString().split('T')[0]
-                                                        : ''
-                                                }    
-                                                readOnly={!enableEditMode} className="input-select-model" name={item.name} type={item.type} 
-                                                    placeholder={ item.isPassword? '••••••••' : selectedUser?.[item.placeholderEdit]} />
-                                            </div>
-                                        ) :
-                                        item.model === 'input' ?  (
-                                            <div key={index} className="fields">
-                                                <label>{item.label}</label>
-                                                <input
-                                                    step={item.step}
-                                                    readOnly={!enableEditMode}
-                                                    className="input-select-model"
-                                                    name={item.name}
-                                                    type={item.type}
-                                                    defaultValue={item.schema === 'phone' ? formatBrazilianPhone(selectedUser?.phone) : undefined}
-                                                    placeholder={item.isPassword ? '••••••••' : selectedUser?.[item.placeholderEdit]}
-                                                    maxLength={item.schema === 'phone' ? 15 : undefined}
-                                                    inputMode={item.schema === 'phone' ? 'tel' : undefined}
-                                                    onChange={item.schema === 'phone'
-                                                        ? (event) => { event.target.value = formatBrazilianPhone(event.target.value); }
-                                                        : undefined}
-                                                />
-                                            </div>
-                                        ) : (
-                                            <div key={index} className="fields">
-                                                <label>{item.label}</label>
-                                                <select
-                                                    className="input-select-model"
-                                                    name={item.name}
-                                                    defaultValue={selectedUser?.[item.schema]}
-                                                    disabled={
-                                                        !enableEditMode ||
-                                                        (item.schema === 'access_level' &&
-                                                            user?.access_level === 'Senior' &&
-                                                            selectedUser?.access_level === 'Master')
-                                                    }
-                                                >
-                                                    {item.enum ? 
-                                                    item.user_enum?.filter((u_enum) => !(
-                                                        item.schema === 'access_level' &&
-                                                        user?.access_level === 'Senior' &&
-                                                        selectedUser?.access_level !== 'Master' &&
-                                                        u_enum === 'Master'
-                                                    )).map((u_enum,i)=>(
-                                                        <option value={u_enum} key={i}>{u_enum.replaceAll('_',' ')}</option>
-                                                    )) : ('')}
-                                                </select>
-                                            </div>
-                                        )
-                                    ))}
-
-                                    <div className="fields">
-                                        <label htmlFor="">Contrato de Trabalho</label>
-                                        <button type="button"
-                                            onClick={enableEditMode ? handleButtonFile : () => {
-                                                        if (selectedUser?.employe_document) {
-                                                            window.open(selectedUser.employe_document, '_blank', 'noopener,noreferrer');
-                                                        } else {
-                                                            setFormError('Nenhum arquivo cadastrado para esse funcionário.');
-                                                        }
-                                                }}
-                                            className="btn-modal-file-users">
-
-                                            <p>{enableEditMode ? ("Adicionar arquivo") : ("Ver arquivo")}</p>
-                                            {enableEditMode && (
-                                                <input hidden type="file" name="" id="" ref={fileRef} onChange={handleFileClick}/>
-                                            )}
-
+                                <div className="top-container">
+                                    <div className="group-one-top-container">
+                                        <h2>{principal_edit_text}</h2>
+                                        <button
+                                            type="button"
+                                            onClick={() => setEnableEditMode(!enableEditMode)}
+                                            style={{display:'flex', flexDirection:'row', alignItems:'center', gap:'10px', fontSize:'18px'}}
+                                        >
+                                            {enable_edit_text}<SquarePen/>
                                         </button>
-                                        <div className='file_name_style'>
-                                            <p style={{fontSize: 14, whiteSpace: 'nowrap'}}>{newDocumentUrlUser? newDocumentUrlUser.split('/').pop() : fileName}</p>
-                                            {newDocumentUrlUser ? (
-                                                !enableEditMode ? "" : <button type="button" onClick={()=>setNewDocumentUrlUser(null)}>
-                                                    <X color={'#3553b5'} size={15}></X>
-                                                </button>
-                                            ) : ''}
+                                        <button onClick={() => {
+                                            setEditUserModalIsOpen(false);
+                                            setEnableEditMode(false);
+                                        }}>&times;</button>
+                                    </div>
+                                    <p style={{fontSize: 15, color: '#777171ff'}}>{subtitle_edit_text}</p>
+                                </div>
+                                <form onSubmit={handleEditUser}>
+                                    <div className="container-form">
+                                        {inputValues.map((item, index) => (
+                                            item.type === 'date' ? (
+                                                <div key={index} className="fields">
+                                                    <label>{item.label}</label>
+                                                    <input
+                                                        defaultValue={
+                                                            selectedUser?.[item.schema]
+                                                                ? new Date(selectedUser[item.schema]).toISOString().split('T')[0]
+                                                                : ''
+                                                        }
+                                                        readOnly={!enableEditMode}
+                                                        className="input-select-model"
+                                                        name={item.name}
+                                                        type={item.type}
+                                                        placeholder={item.isPassword ? '••••••••' : selectedUser?.[item.placeholderEdit]}
+                                                    />
+                                                </div>
+                                            ) : item.model === 'input' ? (
+                                                <div key={index} className="fields">
+                                                    <label>{item.label}</label>
+                                                    <input
+                                                        step={item.step}
+                                                        readOnly={!enableEditMode}
+                                                        className="input-select-model"
+                                                        name={item.name}
+                                                        type={item.type}
+                                                        defaultValue={item.schema === 'phone' ? formatBrazilianPhone(selectedUser?.phone) : undefined}
+                                                        placeholder={item.isPassword ? '••••••••' : selectedUser?.[item.placeholderEdit]}
+                                                        maxLength={item.schema === 'phone' ? 15 : undefined}
+                                                        inputMode={item.schema === 'phone' ? 'tel' : undefined}
+                                                        onChange={item.schema === 'phone'
+                                                            ? (event) => { event.target.value = formatBrazilianPhone(event.target.value); }
+                                                            : undefined}
+                                                    />
+                                                </div>
+                                            ) : (
+                                                <div key={index} className="fields">
+                                                    <label>{item.label}</label>
+                                                    <select
+                                                        className="input-select-model"
+                                                        name={item.name}
+                                                        defaultValue={selectedUser?.[item.schema]}
+                                                        disabled={
+                                                            !enableEditMode ||
+                                                            (item.schema === 'access_level' &&
+                                                                user?.access_level === 'Senior' &&
+                                                                selectedUser?.access_level === 'Master')
+                                                        }
+                                                    >
+                                                        {item.enum ? 
+                                                            item.user_enum?.filter((u_enum) => !(
+                                                                item.schema === 'access_level' &&
+                                                                user?.access_level === 'Senior' &&
+                                                                selectedUser?.access_level !== 'Master' &&
+                                                                u_enum === 'Master'
+                                                            )).map((u_enum, i) => (
+                                                                <option value={u_enum} key={i}>{u_enum.replaceAll('_', ' ')}</option>
+                                                            )) : null
+                                                        }
+                                                    </select>
+                                                </div>
+                                            )
+                                        ))}
+
+                                        <div className="fields">
+                                            <label>Contrato de Trabalho</label>
+                                            <button
+                                                type="button"
+                                                onClick={enableEditMode ? handleButtonFile : () => {
+                                                    if (selectedUser?.employe_document) {
+                                                        window.open(selectedUser.employe_document, '_blank', 'noopener,noreferrer');
+                                                    } else {
+                                                        setFormError('Nenhum arquivo cadastrado para esse funcionário.');
+                                                        setAlertType('error');
+                                                        setAlertModalIsOpen(true);
+                                                    }
+                                                }}
+                                                className="btn-modal-file-users"
+                                            >
+                                                <p>{enableEditMode ? "Adicionar arquivo" : "Ver arquivo"}</p>
+                                                {enableEditMode && (
+                                                    <input hidden type="file" ref={fileRef} onChange={handleFileClick}/>
+                                                )}
+                                            </button>
+                                            <div className='file_name_style'>
+                                                <p style={{fontSize: 14, whiteSpace: 'nowrap'}}>{newDocumentUrlUser ? newDocumentUrlUser.split('/').pop() : fileName}</p>
+                                                {newDocumentUrlUser && enableEditMode && (
+                                                    <button type="button" onClick={() => setNewDocumentUrlUser(null)}>
+                                                        <X color={'#3553b5'} size={15}/>
+                                                    </button>
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                                {enableEditMode ? (
-                                    <div style={{display:'flex',flexDirection:'row',gap: 10}}>
-                                        <button className="btn-modal-submit" type="submit">Salvar</button>
-                                        <button className="btn-modal-submit trash" type="button" onClick={handleDeleteUser}><Trash></Trash></button>
-                                    </div>
-                                ) : (
-                                    ''
-                                )}
-                            </form>
+                                    {enableEditMode && (
+                                        <div style={{display:'flex', flexDirection:'row', gap:'15px', marginTop:'15px'}}>
+                                            <button className="btn-modal-submit" type="submit">Salvar alterações</button>
+                                            <button
+                                                type="button"
+                                                onClick={handleDeleteUser}
+                                                className="btn-modal-submit"
+                                                style={{backgroundColor:'#d95064', display:'flex', alignItems:'center', gap:'8px'}}
+                                            >
+                                                Excluir <Trash size={18}/>
+                                            </button>
+                                        </div>
+                                    )}
+                                </form>
                             </>
-                        )
+                        );
                     })()}
                 </Modal>
 
                 <FiltersModal
                     isOpen={filterModalIsOpen}
                     setIsOpen={setModalFilterIsOpen}
-                    filtersTitle={filtersModal}
+                    filtersTitle={filtersTitle}
                     filtersData={filtersData}
                     selectedFilters={selectedModalFilters}
-                    setSelectedFilters={(filters) => {
-                        setSelectedModalFilters(filters);
-                        setCurrentPage(1);
-                    }}>
-                </FiltersModal>
-
-                <AlertModals
-                    phrase={formSuccess ? formSuccess : formError}
-                    isOpen={alertModalIsOpen}
-                    setIsOpen={setAlertModalIsOpen}
-                    type={alertType}
+                    setSelectedFilters={setSelectedModalFilters}
                 />
-
             </main>
+            <AlertModals
+                phrase={formSuccess || formError}
+                isOpen={alertModalIsOpen}
+                setIsOpen={setAlertModalIsOpen}
+                type={alertType}
+            />
         </>
     );
 }
 
-export default UsersPage
+export default UsersPage;
