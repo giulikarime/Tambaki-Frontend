@@ -93,28 +93,6 @@ function Header({ expanded, setExpand,setHasInteracted }){
         setExpand(preferences)
     }, [preferences,setExpand]);
 
-    const notificationStyles = {
-        overlay: {
-            backgroundColor: 'transparent',
-            position: 'fixed',
-            inset: 0,
-            zIndex: 1000,
-        },
-        content: {
-            position: 'absolute',
-            top: '70px', 
-            right: '80px',
-            left: 'auto',
-            bottom: 'auto',
-            width: '320px',
-            padding: '20px',
-            borderRadius: '16px',
-            border: 'none',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
-            backgroundColor: '#fff',
-        },
-    };
-
     const userStyles = {
     overlay: {
         backgroundColor: 'transparent',
@@ -420,7 +398,8 @@ function Header({ expanded, setExpand,setHasInteracted }){
                 isOpen={notificationModalIsOpen}
                 onRequestClose={closeModalNotification}
                 contentLabel="Notificações"
-                style={notificationStyles}
+                className="notif-modal"
+                overlayClassName="notif-overlay"
                 shouldCloseOnOverlayClick={true}
                 id='modal-notification'
             >

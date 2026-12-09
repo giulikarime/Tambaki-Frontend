@@ -729,12 +729,33 @@ function Menu() {
                                 <h1>Cardápio</h1>
                             </div>
                             <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 15 }}>
-                                {canEditMenu && <button onClick={() => setAddMenuModalIsOpen(!addMenuModalIsOpen)} className='btn-plus-item menu'>Adicionar Prato<Plus /></button>}
-                                {canEditMenu && <button onClick={() => setTagsModalIsOpen(!tagsModalIsOpen)} className="btn-stock-base">Etiquetas</button>}
+                                {canEditMenu && (
+                                    <button
+                                        aria-label="Adicionar prato"
+                                        onClick={() => setAddMenuModalIsOpen(!addMenuModalIsOpen)}
+                                        className="btn-plus-item menu"
+                                    >
+                                        <span className="menu-action-label">Adicionar Prato</span>
+                                        <Plus aria-hidden="true" />
+                                    </button>
+                                )}
+                                {canEditMenu && (
+                                    <button
+                                        onClick={() => setTagsModalIsOpen(!tagsModalIsOpen)}
+                                        className="btn-stock-base"
+                                    >
+                                        <span className="menu-action-label">Etiquetas</span>
+                                    </button>
+                                )}
                                 <button
+                                    aria-label="Filtrar cardápio"
                                     onClick={() => setFilterProductModalIsOpen(!filterProductModalIsOpen)}
                                     id='btn-funnel-base'
-                                    className="btn-stock-base">Filtrar <Funnel size={20} /></button>
+                                    className="btn-stock-base"
+                                >
+                                    <span className="menu-action-label">Filtrar</span>
+                                    <Funnel size={20} aria-hidden="true" />
+                                </button>
                             </div>
 
                         </div>
