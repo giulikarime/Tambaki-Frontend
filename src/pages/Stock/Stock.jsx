@@ -125,21 +125,13 @@ function Stock() {
         }
     }
 
-    async function handleRemoveFile() {
-         try {
-            if (documentUrl) {
-                await deleteFile(documentUrl);
-            }
-        } catch (error) {
-            console.error("Erro ao remover o arquivo do servidor: ", error);
-        } finally {
-            setFileName('Nenhum arquivo selecionado.');
-            setDocumentUrl(null);
-            setFormError(null);
+    function handleRemoveFile() {
+        setFileName('Nenhum arquivo selecionado.');
+        setDocumentUrl(null);
+        setFormError(null);
 
-            if (fileRef.current) {
-                fileRef.current.value = '';
-            }
+        if (fileRef.current) {
+            fileRef.current.value = '';
         }
     }
 
