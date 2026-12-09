@@ -1,4 +1,4 @@
-import { Menu, Bell, User, LogOut, User2Icon, Search} from "lucide-react"
+import { Menu, Bell, User, LogOut, User2Icon, Search, X} from "lucide-react"
 import logo from '../../assets/Tambaki_Prototype.png'
 import { useEffect, useRef, useState } from "react"
 import './header.css'
@@ -41,10 +41,12 @@ function Header({ expanded, setExpand,setHasInteracted }){
     const [userName, setUserName] = useState("");
     const isMaster = getAccessLevel() === "Master";
     const [searchQuery, setSearchQuery] = useState("");
+    const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
     const [searchResults, setSearchResults] = useState([]);
     const [searchStatus, setSearchStatus] = useState("idle");
     const [searchError, setSearchError] = useState("");
     const searchDataRef = useRef(null);
+    const searchInputRef = useRef(null);
     const [notificationModalIsOpen, setNotificationModalIsOpen] = React.useState(false);
     const [userModalIsOpen, setUserModalIsOpen] = React.useState(false);
     const [notifications,setNotifications] = useState([]);
@@ -64,6 +66,10 @@ function Header({ expanded, setExpand,setHasInteracted }){
          setSearchStatus(normalizeSearchText(value.trim()).length >= 1 ? "loading" : "idle");
          setSearchError("");
      }
+
+     useEffect(() => {
+         if (isMobileSearchOpen) searchInputRef.current?.focus();
+     }, [isMobileSearchOpen]);
 
     useEffect(() => {
         setExpand(preferences);
@@ -286,7 +292,7 @@ function Header({ expanded, setExpand,setHasInteracted }){
     }
 
     return(
-        <header className="app-header">
+        <header className={`app-header${isMobileSearchOpen ? " is-mobile-search-open" : ""}`}>
             <div id="group-one">
                 <button className="app-header-menu" onClick={() => {
                     const newValue = !expanded;
@@ -300,8 +306,21 @@ function Header({ expanded, setExpand,setHasInteracted }){
                 <h1 style={{ fontSize: '20px' }}>Olá, {userName} </h1>
             </div>
 
-            <div className="app-header-search">
+            <div className={`app-header-search${isMobileSearchOpen ? " is-open" : ""}`}>
+                <button
+                    type="button"
+                    className="app-header-search-toggle"
+                    aria-label={isMobileSearchOpen ? "Fechar pesquisa" : "Abrir pesquisa"}
+                    aria-expanded={isMobileSearchOpen}
+                    onClick={() => {
+                        if (isMobileSearchOpen) updateSearchQuery("");
+                        setIsMobileSearchOpen(!isMobileSearchOpen);
+                    }}
+                >
+                    {isMobileSearchOpen ? <X size={20} /> : <Search size={22} />}
+                </button>
                 <Search 
+                    className="app-header-search-icon"
                     style={{ 
                     position: "absolute", 
                     left: "16px", 
@@ -312,15 +331,20 @@ function Header({ expanded, setExpand,setHasInteracted }){
                     size={20} 
                 />
                 <input 
+                    ref={searchInputRef}
                     type="search" 
                     placeholder="Buscar por pratos, bebidas, usuários..." 
                     value={searchQuery}
                     onChange={(event) => updateSearchQuery(event.target.value)}
                     onKeyDown={(event) => {
-                        if (event.key === "Escape") updateSearchQuery("");
+                        if (event.key === "Escape") {
+                            updateSearchQuery("");
+                            setIsMobileSearchOpen(false);
+                        }
                         if (event.key === "Enter" && searchResults[0]) {
                             redirect(searchResults[0].path);
                             updateSearchQuery("");
+                            setIsMobileSearchOpen(false);
                         }
                     }}
                     role="combobox"
@@ -353,6 +377,7 @@ function Header({ expanded, setExpand,setHasInteracted }){
                                             onClick={() => {
                                                 redirect(result.path);
                                                 updateSearchQuery("");
+                                                setIsMobileSearchOpen(false);
                                             }}
                                         >
                                             <span>{result.label}</span>

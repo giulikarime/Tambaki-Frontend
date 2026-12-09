@@ -125,21 +125,13 @@ function Stock() {
         }
     }
 
-    async function handleRemoveFile() {
-         try {
-            if (documentUrl) {
-                await deleteFile(documentUrl);
-            }
-        } catch (error) {
-            console.error("Erro ao remover o arquivo do servidor: ", error);
-        } finally {
-            setFileName('Nenhum arquivo selecionado.');
-            setDocumentUrl(null);
-            setFormError(null);
+    function handleRemoveFile() {
+        setFileName('Nenhum arquivo selecionado.');
+        setDocumentUrl(null);
+        setFormError(null);
 
-            if (fileRef.current) {
-                fileRef.current.value = '';
-            }
+        if (fileRef.current) {
+            fileRef.current.value = '';
         }
     }
 
@@ -206,92 +198,33 @@ function Stock() {
     }
     };
 
-    // ===================== Valores derivados (texto de status do estoque) =====================
-    const missingProducts = products.filter(product => Number(product.stock_quantity) === 0);
-    const midStockProducts = products.filter(product => Number(product.stock_quantity) <= Number(product.min_stock) && Number(product.stock_quantity) !== 0);
-
-    const missing_products_text = missingProducts.length > 0
-        ? `- ${missingProducts.length} em falta`
-        : '';
-
-    const product_running_low = midStockProducts.length > 0
-        ? (midStockProducts.length === 1
-            ? `- ${midStockProducts.length} próximo de acabar`
-            : `- ${midStockProducts.length} próximos de acabar`)
-        : '';
-
-    // Normaliza a data de 'hoje' zerando as horas
-    const now = new Date();
-    const hoje = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-
-    // Função auxiliar para calcular diferença em dias inteiros
-    const getDiffDias = (expirationDate) => {
-        if (!expirationDate) return null;
-        const exp = new Date(expirationDate);
-        const vencimento = new Date(exp.getFullYear(), exp.getMonth(), exp.getDate());
-        return Math.ceil((vencimento - hoje) / (1000 * 60 * 60 * 24));
-    };
-
-    // 1. Produtos JÁ VENCIDOS (dias menores que 0)
-    const produtosVencidos = products.filter((item) => {
-        const diff = getDiffDias(item.expiration_date);
-        return diff !== null && diff < 0;
-    });
-
-    // 2. Produtos PERTO DO VENCIMENTO (entre 0 e 10 dias)
-    const produtosProximosVencimento = products.filter((item) => {
-        const diff = getDiffDias(item.expiration_date);
-        return diff !== null && diff >= 0 && diff <= 10;
-    });
-
-    // Mensagem para vencidos (corrigido: sem usar .length em variável numérica)
-    const text_vencidos = produtosVencidos.length > 0
-        ? `- ${produtosVencidos.length} ${produtosVencidos.length === 1 ? 'vencido' : 'vencidos'}`
-        : '';
-
-    // Mensagem para perto do vencimento
-    const text_proximos_vencimento = produtosProximosVencimento.length > 0
-        ? `- ${produtosProximosVencimento.length} perto do vencimento`
-        : '';
-
     // ===================== Lista de produtos filtrada (botões + modal) =====================
     const today = new Date();
 
-   const filteredBatches = products.filter((item) => {
-        let matchesBtn = true;
-
-        // Garante que o estado seja número
-        const selectedFilter = Number(filterBtnIsClicked);
-
-        // Garante conversão numérica e evita valores undefined/null
+    const matchesStockFilter = (item, selectedFilter) => {
         const stock = Number(item.stock_quantity ?? 0);
         const minStock = Number(item.min_stock ?? 0);
 
         switch (selectedFilter) {
-            case 0: // Todos
-                matchesBtn = true;
-                break;
-            case 1: // Estoque Saudável
-                matchesBtn = stock > minStock;
-                break;
-            case 2: // Próximo de Acabar
-                matchesBtn = stock > 0 && stock <= minStock;
-                break;
-            case 3: // Em Falta
-                matchesBtn = stock === 0;
-                break;
-            case 4: { // Perto do Vencimento (entre 0 e 10 dias para vencer)
+            case 0:
+                return true;
+            case 1:
+                return stock > minStock;
+            case 2:
+                return stock > 0 && stock <= minStock;
+            case 3:
+                return stock === 0;
+            case 4: {
                 const vencimento = new Date(item.expiration_date);
                 const diffDias = (vencimento - today) / (1000 * 60 * 60 * 24);
-                matchesBtn = diffDias >= 0 && diffDias <= 10;
-                break;
+                return diffDias >= 0 && diffDias <= 10;
             }
             default:
-                matchesBtn = true;
+                return true;
         }
+    };
 
-        if (!matchesBtn) return false;
-
+    const matchesModalFilters = (item) => {
         if (selectedModalFilters["Categoria"] && item.category !== selectedModalFilters["Categoria"]) {
             return false;
         }
@@ -314,7 +247,18 @@ function Stock() {
         }
 
         return true;
-    });
+    };
+
+    const filterCounts = filter_btn.map((_, filterIndex) => (
+        new Set(products
+            .filter((item) => matchesStockFilter(item, filterIndex) && matchesModalFilters(item))
+            .map((item) => item.name)
+        ).size
+    ));
+
+    const filteredBatches = products.filter((item) => (
+        matchesStockFilter(item, Number(filterBtnIsClicked)) && matchesModalFilters(item)
+    ));
 
     // Agrupa mantendo o PRIMEIRO lote que atendeu aos critérios de filtro
     const filteredProductsMap = new Map();
@@ -676,8 +620,6 @@ function Stock() {
         }
         }
 
-    const watched_products = products.length > 0 ? products.length === 1 ? ` ${products.length} item monitorado` : ` ${products.length} itens monitorado` : '0 itens monitorados';
-
     useEffect(() => {
         if (editProductModalIsOpen && selectedProduct) {
             setNewDocumentUrlProduct(selectedProduct.document_url);
@@ -704,17 +646,10 @@ function Stock() {
                                 <button onClick={() => setFilterProductModalIsOpen(!filterProductModalIsOpen)} className="btn-stock-base funnel">Filtrar <Funnel size={20}></Funnel></button>
                             </div>
                         </div>
-                        <div>
-                            {products.length === 1 ? (
-                                <p style={{ color: '#777171ff' }}>{watched_products} {missing_products_text} {product_running_low} {text_vencidos} {text_proximos_vencimento}</p>
-                            ) : (
-                                <p style={{ color: '#777171ff' }}>{watched_products} {missing_products_text} {product_running_low} {text_vencidos} {text_proximos_vencimento}</p>
-                            )}
-                        </div>
                     </div>
                     <div id="filters-container">
                         {filter_btn.map((name, index) => (
-                            <button key={index} onClick={() => setFilterBtnIsClicked(index)} className={`btn-filters ${filterBtnIsClicked === index ? 'clicked' : 'notClicked'}`}>{name}</button>
+                            <button key={index} onClick={() => setFilterBtnIsClicked(index)} className={`btn-filters ${filterBtnIsClicked === index ? 'clicked' : 'notClicked'}`}>{name} - {filterCounts[index]}</button>
                         ))}
                     </div>
                     <div id="products-list">

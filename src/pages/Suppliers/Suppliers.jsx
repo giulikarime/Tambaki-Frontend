@@ -55,7 +55,7 @@ function Suppliers(){
     const [editFormData, setEditFormData] = useState({});
 
     const [selectCategoriesForSupplier, setSelectCategoriesForSupplier] = useState([]);
-    const [filterModalIsOpen, setFilterModalIsOpen] = useState(false);
+    const [filterModalIsOpen, setModalFilterIsOpen] = useState(false);
 
     useEffect(() => {
         if (selectedSupplier) {
@@ -79,11 +79,22 @@ function Suppliers(){
         }
     }, [selectedSupplier]);
 
-    const filtersModal = ["Categoria", "Prazo"];
-    
+    const fallbackCategories = Array.from(
+        new Set(
+            allSuppliers.flatMap((s) =>
+                Array.isArray(s.category) ? s.category : s.category ? [s.category] : []
+            )
+        )
+    );
+    const fallbackLeadTimes = Array.from(
+        new Set(allSuppliers.map((s) => s.lead_time_days).filter(Boolean))
+    );
+
+    const filtersTitle = ["Categoria", "Prazo"];
+
     const filtersData = {
-        "Categoria": suppliersEnums.category || [],
-        "Prazo": suppliersEnums.lead_time_days || [],
+        "Categoria": suppliersEnums?.category?.length ? suppliersEnums.category : fallbackCategories,
+        "Prazo": suppliersEnums?.lead_time_days?.length ? suppliersEnums.lead_time_days : fallbackLeadTimes,
     };
 
     const [selectedModalFilters, setSelectedModalFilters] = useState({
@@ -321,19 +332,18 @@ function Suppliers(){
 
     return(
         <>
-            <Header expanded={expanded} setExpand={setExpand} setHasInteracted={setHasInteracted} setSearch={setSearch} search={search}></Header>
+            <Header expanded={expanded} setExpand={setExpand} setHasInteracted={setHasInteracted}></Header>
             <main>
                 <Sidebar expanded={expanded} hasInteracted={hasInteracted}></Sidebar>
                 <div className="principal-menu-users">
                     <div className="top-container-users">
                         <div className="container suppliers-header-row">
-                            <div className="suppliers-title-group">
-                                <button type="button" className="btn-back-base" onClick={()=>navigate(-1)}><ChevronLeft/></button>
+                            <div className="suppliers-title-group" style={{display:'flex', flexDirection:'row', gap: 15, alignItems:'center'}}>
+                                <button className="btn-back-base" onClick={()=>navigate(-1)}><ChevronLeft/></button>
                                 <h1>Fornecedores</h1>
                             </div>
-                            <div className="suppliers-actions-group">
+                            <div className="suppliers-actions-group" style={{display:'flex', flexDirection:'row', alignItems:'center', gap:15}}>
                                 <button
-                                    type="button"
                                     onClick={()=>{
                                         setSelectCategoriesForSupplier([]);
                                         handleRemoveFile();
@@ -343,12 +353,11 @@ function Suppliers(){
                                     aria-label="Adicionar Fornecedor"
                                 >
                                     <span className="btn-label-desktop">Adicionar Fornecedor</span>
-                                    <Plus size={20}/>
+                                    <Plus/>
                                 </button>
                                 <button
-                                    type="button"
-                                    onClick={()=>setFilterModalIsOpen(prev => !prev)}
-                                    className='btn-funnel-base btn-plus-item blue-filter'
+                                    onClick={()=>setModalFilterIsOpen(!filterModalIsOpen)}
+                                    className="btn-funnel-base btn-plus-item blue-filter"
                                     aria-label="Filtrar"
                                 >
                                     <span className="btn-label-desktop">Filtrar</span>
@@ -356,7 +365,7 @@ function Suppliers(){
                                 </button>
                             </div>
                         </div>
-                        <p className="suppliers-subtitle">Localize seus fornecedores e edite informações</p>
+                        <p className="suppliers-subtitle" style={{ color: '#777171ff' }}>Localize seus fornecedores e edite informações</p>
                     </div>
                     <div className="container-suppliers">
                         <table className="table"> 
@@ -393,7 +402,7 @@ function Suppliers(){
                                                 <td>{formatBrazilianPhone(sup.phone)}</td>
                                                 <td>{sup.email}</td>
                                                 <td>
-                                                    <button type="button" onClick={()=>{
+                                                    <button onClick={()=>{
                                                         setSelectedSupplier(sup);
                                                         setEditSupModalIsOpen(true);
                                                     }} className="see-more-sup">Ver mais</button>
@@ -434,7 +443,7 @@ function Suppliers(){
                     <div className="top-container">
                         <div className="group-one-top-container">
                             <h2>Adicionar Fornecedor</h2>
-                            <button type="button" onClick={()=>{
+                            <button onClick={()=>{
                                 setCreateSupModalIsOpen(false);
                                 setAddCategorySelectIsClicked(false);
                             }}>&times;</button>
@@ -571,7 +580,7 @@ function Suppliers(){
                                         >
                                             {enable_edit_text}<SquarePen/>
                                         </button>
-                                        <button type="button" onClick={()=>{
+                                        <button onClick={()=>{
                                             setEditSupModalIsOpen(false);
                                             setEnableEditMode(false);
                                             setAddCategorySelectIsClicked(false);
@@ -712,6 +721,15 @@ function Suppliers(){
                         );
                     })()}
                 </Modal>
+
+                <FiltersModal
+                    isOpen={filterModalIsOpen}
+                    setIsOpen={setModalFilterIsOpen}
+                    filtersTitle={filtersTitle}
+                    filtersData={filtersData}
+                    selectedFilters={selectedModalFilters}
+                    setSelectedFilters={setSelectedModalFilters}
+                />
             </main>
             <AlertModals
                 phrase={formSuccess || formError}
@@ -719,15 +737,6 @@ function Suppliers(){
                 setIsOpen={setAlertModalIsOpen}
                 type={alertType}
             />
-            {filterModalIsOpen && (
-                <FiltersModal
-                    filters={filtersModal}
-                    data={filtersData}
-                    selectedFilters={selectedModalFilters}
-                    setSelectedFilters={setSelectedModalFilters}
-                    onClose={()=>setFilterModalIsOpen(false)}
-                />
-            )}
         </>
     );
 }

@@ -1,8 +1,8 @@
+
 main{
     width: 100vw;
     height: 93vh;
     background-color: #fff8e9;
-    
 }
 
 .top-container-users{
@@ -10,7 +10,6 @@ main{
     flex-direction: column;
     gap: 15px;
 }
-
 
 .container-users table{
     width: 100%;
@@ -27,7 +26,7 @@ td, th{
 }
 
 th{
-    color: #4b455f
+    color: #4b455f;
 }
 
 .btn-plus-stock{
@@ -72,11 +71,10 @@ form{
     gap: 20px;
 }
 
-
 .container-form{
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap:20px
+    gap: 20px;
 }
 
 .fields{
@@ -110,15 +108,15 @@ form{
     font-weight: bolder;
     letter-spacing: 0.5px;
     flex-direction: center;
-    gap: 10px
+    gap: 10px;
 }
 
 .btn-plus-item.menu{
-    background-color: #87b3f2;;
+    background-color: #87b3f2;
 }
 
 .btn-plus-item.sup{
-    background-color: rgb(179, 203, 255)
+    background-color: rgb(179, 203, 255);
 }
 
 .btn-plus-item.blue-filter{
@@ -167,7 +165,7 @@ form{
     box-shadow: 0px 0px 4px rgb(145, 56, 56);
 }
 
-.trash {
+.trash{
     width: 7%;
 }
 
@@ -187,7 +185,6 @@ form{
 .container-filters-options-users button:hover{
     text-decoration: underline;
     text-underline-offset: 2px;
-
 }
 
 .container-users{
@@ -205,19 +202,17 @@ form{
 }
 
 .table th{
-  padding: 20px 16px;         
-  font-weight: 700;
-  border: none;
-  text-align: center;
-  font-size: 1rem;
+    padding: 20px 16px;
+    font-weight: 700;
+    border: none;
+    text-align: center;
+    font-size: 1rem;
 }
 
 .users-colors{
-background-color: #ffc13b;
-color: #2b2a2a;
+    background-color: #ffc13b;
+    color: #2b2a2a;
 }
-
-
 
 @media (max-width: 1200px){
     body:has(.container-users) header #group-one > button{
@@ -311,38 +306,257 @@ color: #2b2a2a;
 }
 
 @media (max-width: 768px){
-    main:has(> #sidebar):has(.container-users) .principal-menu-users{
-        padding: 32px 16px 40px;
-        gap: 24px;
+    body:has(.container-users) main:has(> #sidebar) .principal-menu-users{
+        padding: 28px 20px 88px !important;
+        gap: 20px !important;
+        align-items: stretch !important;
     }
 
-    main:has(> #sidebar):has(.container-users) .top-container-users > div:first-child > div:first-child{
-        flex-wrap: nowrap;
+    body:has(.container-users) main:has(> #sidebar) .top-container-users{
+        position: static !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: flex-start !important;
+        gap: 8px !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    body:has(.container-users) main:has(> #sidebar) .top-container-users > div:first-child{
+        position: static !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        flex-wrap: nowrap !important;
         gap: 10px !important;
-        white-space: nowrap;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
     }
 
-    main:has(> #sidebar):has(.container-users) .top-container-users > div:first-child > div:first-child h1{
-        flex-shrink: 0;
-        font-size: clamp(18px, 5vw, 24px);
-        white-space: nowrap;
+    body:has(.container-users) main:has(> #sidebar) .top-container-users > div:first-child > div:first-child{
+        position: static !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 10px !important;
+        flex: 0 1 auto !important;
+        min-width: 0 !important;
+        width: auto !important;
+        margin: 0 !important;
     }
 
-    main:has(> #sidebar):has(.container-users) .top-container-users{
-        align-items: flex-start;
+    body:has(.container-users) main:has(> #sidebar) .top-container-users > div:first-child > div:first-child .btn-back-base{
+        position: static !important;
+        flex-shrink: 0 !important;
+        margin: 0 !important;
     }
 
-    main:has(> #sidebar):has(.container-users) .top-container-users > div:last-child{
-        flex: 1 1 100%;
-        align-items: center;
+    body:has(.container-users) main:has(> #sidebar) .top-container-users > div:first-child > div:first-child h1{
+        position: static !important;
+        font-size: 20px !important;
+        line-height: 1.2 !important;
+        color: #1e1245 !important;
+        margin: 0 !important;
+        white-space: nowrap !important;
+        text-align: left !important;
     }
 
-    main:has(> #sidebar):has(.container-users) .top-container-users > div:last-child > div{
-        flex: 1 1 100%;
+    body:has(.container-users) main:has(> #sidebar) .top-container-users > p{
+        position: static !important;
+        display: block !important;
+        width: 100% !important;
+        font-size: 12px !important;
+        line-height: 1.3 !important;
+        color: #333333 !important;
+        margin: 0 !important;
+        text-align: left !important;
     }
 
-    .container-users table{
-        min-width: 760px;
+    body:has(.container-users) main:has(> #sidebar) .top-container-users > div:first-child > div:last-child{
+        position: static !important;
+        transform: none !important;
+        margin-left: auto !important;
+        margin-right: 0 !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        flex-wrap: nowrap !important;
+        gap: 10px !important;
+        flex: 0 0 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+    }
+
+    body:has(.container-users) main:has(> #sidebar) .top-container-users > div:first-child > div:last-child span{
+        display: none !important;
+    }
+
+    body:has(.container-users) main:has(> #sidebar) .top-container-users > div:first-child > div:last-child button{
+        position: relative !important;
+        inset: auto !important;
+        transform: none !important;
+        margin: 0 !important;
+        width: 38px !important;
+        height: 38px !important;
+        min-width: 38px !important;
+        max-width: 38px !important;
+        min-height: 38px !important;
+        max-height: 38px !important;
+        padding: 0 !important;
+        border-radius: 11px !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 0 !important;
+        font-size: 0 !important;
+        line-height: 0 !important;
+        overflow: hidden !important;
+        flex: 0 0 38px !important;
+    }
+
+    body:has(.container-users) main:has(> #sidebar) .top-container-users > div:first-child > div:last-child button.orange{
+        background-color: #fde3a7 !important;
+        color: #1e1245 !important;
+    }
+
+    body:has(.container-users) main:has(> #sidebar) .top-container-users > div:first-child > div:last-child button.filter{
+        background-color: #f8b853 !important;
+        color: #1e1245 !important;
+    }
+
+    body:has(.container-users) main:has(> #sidebar) .top-container-users > div:first-child > div:last-child button svg{
+        position: static !important;
+        inset: auto !important;
+        top: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+        left: auto !important;
+        transform: none !important;
+        width: 20px !important;
+        height: 20px !important;
+        min-width: 20px !important;
+        min-height: 20px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: block !important;
+        flex-shrink: 0 !important;
+    }
+
+    body:has(.container-users) main:has(> #sidebar) .container-users{
+        background-color: transparent !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+        width: 100% !important;
+        display: block !important;
+    }
+
+    body:has(.container-users) main:has(> #sidebar) .container-users table{
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    body:has(.container-users) main:has(> #sidebar) .container-users thead{
+        display: none !important;
+    }
+
+    body:has(.container-users) main:has(> #sidebar) .container-users tbody{
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 16px !important;
+        width: 100% !important;
+    }
+
+    body:has(.container-users) main:has(> #sidebar) .container-users tbody tr{
+        position: relative !important;
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        background-color: #ffffff !important;
+        border: 1px solid #c9c9c9 !important;
+        border-radius: 12px !important;
+        overflow: hidden !important;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05) !important;
+    }
+
+    body:has(.container-users) main:has(> #sidebar) .container-users tbody tr td{
+        box-sizing: border-box !important;
+        display: flex !important;
+        align-items: center !important;
+        min-height: 36px !important;
+        padding: 8px 12px 8px 112px !important;
+        text-align: left !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        color: #111111 !important;
+        border: none !important;
+        position: relative !important;
+        word-break: break-word !important;
+    }
+
+    body:has(.container-users) main:has(> #sidebar) .container-users tbody tr td::before{
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        width: 96px !important;
+        background-color: #fdcb67 !important;
+        color: #1e1245 !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        display: flex !important;
+        align-items: center !important;
+        padding-left: 12px !important;
+        box-sizing: border-box !important;
+    }
+
+    body:has(.container-users) main:has(> #sidebar) .container-users tbody tr td:nth-child(1)::before{ content: "Nome:"; }
+    body:has(.container-users) main:has(> #sidebar) .container-users tbody tr td:nth-child(2)::before{ content: "Cargo:"; }
+    body:has(.container-users) main:has(> #sidebar) .container-users tbody tr td:nth-child(3)::before{ content: "Email:"; }
+    body:has(.container-users) main:has(> #sidebar) .container-users tbody tr td:nth-child(4)::before{ content: "Telefone:"; }
+    body:has(.container-users) main:has(> #sidebar) .container-users tbody tr td:nth-child(5)::before{ content: "Acesso:"; }
+
+    body:has(.container-users) main:has(> #sidebar) .container-users tbody tr td:nth-child(2),
+    body:has(.container-users) main:has(> #sidebar) .container-users tbody tr td:nth-child(4){
+        background-color: #f3f3f3 !important;
+    }
+
+    body:has(.container-users) main:has(> #sidebar) .container-users tbody tr td:nth-child(1){
+        padding-right: 108px !important;
+    }
+
+    body:has(.container-users) main:has(> #sidebar) .container-users tbody tr td:last-child{
+        position: absolute !important;
+        top: 6px !important;
+        right: 10px !important;
+        padding: 0 !important;
+        min-height: 0 !important;
+        width: auto !important;
+        background: transparent !important;
+    }
+
+    body:has(.container-users) main:has(> #sidebar) .container-users tbody tr td:last-child::before{
+        display: none !important;
+    }
+
+    body:has(.container-users) main:has(> #sidebar) .see-more-users{
+        width: auto !important;
+        min-width: 88px !important;
+        padding: 5px 14px !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        border-radius: 20px !important;
+        background-color: #fdcb67 !important;
+        color: #1e1245 !important;
+        border: none !important;
     }
 
     body:has(.container-users) .ReactModal__Content[aria-label="Criar Usuário"],
@@ -369,5 +583,306 @@ color: #2b2a2a;
 
     body:has(.container-users) .container-filters-options-users{
         margin-left: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    body:has(.container-users) main .principal-menu-users {
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        padding: 18px 28px 84px !important;
+        margin: 0 !important;
+        gap: 16px !important;
+        align-items: stretch !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users > .top-container-users {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: flex-start !important;
+        flex-wrap: nowrap !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 0 2px !important;
+        padding: 0 !important;
+        gap: 4px !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users > .top-container-users > .users-header-row {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        flex-wrap: nowrap !important;
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        flex: 0 0 auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 8px !important;
+        box-sizing: border-box !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users .users-title-group {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        flex: 0 1 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 10px !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users .users-title-group .btn-back-base {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex: 0 0 28px !important;
+        width: 28px !important;
+        min-width: 28px !important;
+        max-width: 28px !important;
+        height: 28px !important;
+        min-height: 28px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users .users-title-group .btn-back-base svg {
+        width: 20px !important;
+        height: 20px !important;
+        margin: 0 !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users .users-title-group h1 {
+        display: block !important;
+        flex: 0 0 auto !important;
+        width: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        color: #1e1245 !important;
+        font-size: 20px !important;
+        line-height: 1.15 !important;
+        text-align: left !important;
+        white-space: nowrap !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users .users-actions-group {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        flex: 0 0 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        margin: 0 0 0 auto !important;
+        padding: 0 !important;
+        gap: 8px !important;
+        flex-wrap: nowrap !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users .users-actions-group > button {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex: 0 0 30px !important;
+        width: 30px !important;
+        min-width: 30px !important;
+        max-width: 30px !important;
+        height: 30px !important;
+        min-height: 30px !important;
+        max-height: 30px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
+        border-radius: 9px !important;
+        font-size: 0 !important;
+        line-height: 0 !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users .users-actions-group > button > .btn-label-desktop {
+        display: none !important;
+        visibility: hidden !important;
+        width: 0 !important;
+        height: 0 !important;
+        overflow: hidden !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users .users-actions-group > button svg {
+        display: block !important;
+        position: static !important;
+        flex: 0 0 19px !important;
+        width: 19px !important;
+        min-width: 19px !important;
+        height: 19px !important;
+        min-height: 19px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        transform: none !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users .users-actions-group > button.orange {
+        background-color: #fde3a7 !important;
+        color: #1e1245 !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users .users-actions-group > button.filter {
+        background-color: #f8b853 !important;
+        color: #1e1245 !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users > .top-container-users > .users-subtitle {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 0 0 20px !important;
+        color: #777171 !important;
+        font-size: 11px !important;
+        line-height: 1.25 !important;
+        text-align: left !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users > .container-users {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users > .container-users tbody {
+        gap: 10px !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users > .container-users tbody tr:not(:has(td[colspan])) td:not(:last-child) {
+        min-height: 32px !important;
+        padding-top: 6px !important;
+        padding-bottom: 6px !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users > .container-users tbody tr:not(:has(td[colspan])) td::before {
+        width: 82px !important;
+        padding-left: 10px !important;
+        font-size: 11px !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users > .container-users tbody tr:not(:has(td[colspan])) td:not(:last-child) {
+        padding-left: 94px !important;
+        font-size: 12px !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users > .container-users tbody tr:not(:has(td[colspan])) td:first-child {
+        padding-right: 96px !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users > .container-users tbody tr:not(:has(td[colspan])) td:last-child {
+        top: 4px !important;
+        right: 8px !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users > .container-users .see-more-users {
+        min-width: 82px !important;
+        padding: 4px 10px !important;
+        font-size: 11px !important;
+    }
+}
+
+@media (max-width: 380px) {
+    body:has(.container-users) main .principal-menu-users {
+        padding-right: 20px !important;
+        padding-left: 20px !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users .users-title-group h1 {
+        font-size: 18px !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users .users-title-group {
+        gap: 7px !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users .users-actions-group {
+        gap: 6px !important;
+    }
+}
+
+@media (max-width: 768px) {
+    body:has(.container-users) main .principal-menu-users .users-actions-group > button {
+        position: relative !important;
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        grid-template-rows: 1fr !important;
+        place-items: center !important;
+        align-items: center !important;
+        justify-items: center !important;
+        padding: 0 !important;
+        line-height: normal !important;
+        text-align: center !important;
+        vertical-align: middle !important;
+        transform: none !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users .users-actions-group > button > .btn-label-desktop {
+        display: none !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users .users-actions-group > button > svg {
+        display: block !important;
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+        align-self: center !important;
+        justify-self: center !important;
+        width: 20px !important;
+        height: 20px !important;
+        min-width: 20px !important;
+        min-height: 20px !important;
+        max-width: 20px !important;
+        max-height: 20px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        position: static !important;
+        inset: auto !important;
+        transform: none !important;
+        flex: none !important;
+        vertical-align: middle !important;
+    }
+}
+
+@media (max-width: 768px) {
+    body:has(.container-users) main .principal-menu-users .users-actions-group > button {
+        position: relative !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+    }
+
+    body:has(.container-users) main .principal-menu-users .users-actions-group > button > svg {
+        position: absolute !important;
+        top: 50% !important;
+        left: 50% !important;
+        right: auto !important;
+        bottom: auto !important;
+        transform: translate(-50%, -50%) !important;
+        display: block !important;
+        width: 19px !important;
+        height: 19px !important;
+        min-width: 19px !important;
+        min-height: 19px !important;
+        max-width: 19px !important;
+        max-height: 19px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        flex: none !important;
     }
 }

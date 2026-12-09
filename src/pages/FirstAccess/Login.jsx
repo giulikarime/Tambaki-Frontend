@@ -58,7 +58,11 @@ function Login() {
         setLoading(true);
 
         try {
-            const result = await login(form);
+            const credentials = new FormData(e.currentTarget);
+            const result = await login({
+                email: String(credentials.get("email") ?? ""),
+                password: String(credentials.get("password") ?? ""),
+            });
 
             localStorage.setItem("accessToken", result.accessToken);
             localStorage.setItem("account", JSON.stringify(result.account));
@@ -76,7 +80,7 @@ function Login() {
     }
 
     return (
-        <main className="login-page">
+        <main className="login-page login-screen">
             <section className="form-format">
 
                 <div id='formulario' className={selectedAccess === 'Cadastrar Empresa' ? 'plans-open' : ''}>
@@ -98,7 +102,8 @@ function Login() {
                             className={`change-access ${selectedAccess === 'Cadastrar Empresa' ? 'active' : ''}`}
                             onClick={() => setSelectedAccess('Cadastrar Empresa')}
                         >
-                            Cadastrar Empresa
+                            <span className="desktop-label">Cadastrar Empresa</span>
+                            <span className="mobile-label">Cadastro</span>
                         </button>
                     </div>
                     {selectedAccess === 'Acesso' ? (<form onSubmit={handleSubmit}>
@@ -107,6 +112,7 @@ function Login() {
                             name="email"
                             id="email"
                             placeholder="E-mail"
+                            autoComplete="username"
                             value={form.email}
                             onChange={handleChange}
                             required
@@ -116,6 +122,7 @@ function Login() {
                                 name="password"
                                 id="password"
                                 placeholder="Senha"
+                                autoComplete="current-password"
                                 value={form.password}
                                 onChange={handleChange}
                                 required
@@ -139,7 +146,7 @@ function Login() {
                         </button>
 
 
-                        <button className="forgot-my-password" onClick={()=>redirect('/recovery')} >Esqueci minha senha</button>
+                        <button type="button" className="forgot-my-password" onClick={()=>redirect('/recovery')} >Esqueci minha senha</button>
                     </form>) : (
                         <div className="plans-section">
                             <h3 className="plans-description">Escolha abaixo o plano que mais combina com você!</h3>
