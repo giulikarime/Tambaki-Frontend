@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { ChevronLeft, Funnel, Plus, SquarePen, Trash, X } from "lucide-react";
 import './users_page.css';
 import Modal from 'react-modal';
-import { uploadFile, deleteFile } from "../../services/upload";
+import { uploadFile } from "../../services/upload";
 import { getUsers, createUsers, editUsers, deleteUsers, getUserEnums } from "../../services/user";
 import FiltersModal from "../../components/FiltersModal/FiltersModal";
 import { getLoggedUser } from "../../services/auth";
@@ -188,21 +188,13 @@ function UsersPage(){
         }
     }
 
-    async function handleRemoveFile() {
-        try {
-            if (documentUrl) {
-                await deleteFile(documentUrl);
-            }
-        } catch (error) {
-            console.error("Erro ao remover o arquivo do servidor: ", error);
-        } finally {
-            setFileName('Nenhum arquivo selecionado.');
-            setDocumentUrl('');
-            setFormError('');
+    function handleRemoveFile() {
+        setFileName('Nenhum arquivo selecionado.');
+        setDocumentUrl('');
+        setFormError('');
 
-            if (fileRef.current) {
-                fileRef.current.value = '';
-            }
+        if (fileRef.current) {
+            fileRef.current.value = '';
         }
     }
 
