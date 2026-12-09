@@ -909,6 +909,28 @@ body:has(.principal-menu-users) .ReactModal__Content[aria-label="Modal de Adicio
         text-align: center;
     }
 
+    .principal-menu-users .container > div:last-child .btn-stock-base:has(.menu-action-label) .menu-action-label {
+        font-size: 14px;
+    }
+
+    .principal-menu-users .container > div:last-child .btn-plus-item.menu,
+    .principal-menu-users .container > div:last-child #btn-funnel-base {
+        justify-content: center;
+        gap: 0;
+    }
+
+    .principal-menu-users .container > div:last-child .btn-plus-item.menu .menu-action-label,
+    .principal-menu-users .container > div:last-child #btn-funnel-base .menu-action-label {
+        display: none;
+    }
+
+    .principal-menu-users .container > div:last-child .btn-plus-item.menu svg,
+    .principal-menu-users .container > div:last-child #btn-funnel-base svg {
+        display: block;
+        flex-shrink: 0;
+        margin: 0;
+    }
+
     .principal-menu-users .container-form {
         grid-template-columns: minmax(0, 1fr);
         gap: 14px;
